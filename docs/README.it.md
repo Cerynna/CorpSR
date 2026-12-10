@@ -31,6 +31,7 @@ Niente sito, niente esportazioni, niente fogli di calcolo. I dati passano solo d
 ## Funzioni
 
 - **SR della settimana**: 2 a settimana (impostazione del GM), su qualsiasi oggetto di qualsiasi incursione. Doppio SR consentito.
+- **Dungeon Journal** (addon facoltativo): il bottino delle incursioni si aggiunge boss per boss appena si connette un ufficiale che lo ha, e tutti lo vedono. **Miei SR** elenca i boss sotto ogni incursione.
 - **Punti**: perdi un oggetto che avevi prenotato → +10 punti su di esso. Il tuo tiro SR = tiro + punti.
 - **Priorità chiara**: SR > +1 > +1 già bottino > +2 > Trasmog, letta dall'intervallo del tiro.
 - **Finestra dell'incursore**: l'oggetto, i tuoi punti, un pulsante per tipo di tiro, una barra del tempo, «Passa».

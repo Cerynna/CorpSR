@@ -9,6 +9,9 @@
     dans « Ajout a la main » (Raid.AddItem). Ceux qui ont le droit font le
     menage : clic droit sur un objet pour le retirer (les points restent).
     Le glisser passe par GetCursorInfo / ClearCursor : aucun crochet.
+    Avec Dungeon Journal (addon facultatif, 10/12) : les objets des raids
+    s ajoutent seuls a la connexion de qui a ce droit, avec leur boss ;
+    le bouton « Dungeon Journal » refait l import a la demande.
 ----------------------------------------------------------------------------]]
 
 local _, ns = ...
@@ -42,8 +45,10 @@ local function rows()
             if not seen[id] then
                 seen[id] = true
                 local name = ns.Item(id)
-                local d = { id = id, name = name or "", from = r }
-                if q == "" or (name and name:lower():find(q, 1, true)) or tostring(id):find(q, 1, true) then
+                local boss = r.boss and r.boss[id]
+                local d = { id = id, name = name or "", from = r, boss = boss }
+                if q == "" or (name and name:lower():find(q, 1, true)) or tostring(id):find(q, 1, true)
+                    or (boss and boss:lower():find(q, 1, true)) then
                     out[#out + 1] = d
                 end
             end
@@ -87,7 +92,7 @@ local function updateRow(r, d, index)
     r:Shade(index, false)
     r.icon:SetItem(d.id)
     r.cols.name:SetText(ns.ItemText(d.id))
-    r.cols.from:SetText(UI.Hex("dim") .. ns.RaidName(d.from) .. "|r")
+    r.cols.from:SetText(UI.Hex("dim") .. ns.RaidName(d.from) .. (d.boss and (" · " .. d.boss) or "") .. "|r")
     r.cols.id:SetText(UI.Hex("dim") .. d.id .. "|r")
 end
 
@@ -133,6 +138,19 @@ local function build(parent)
     n:SetPoint("RIGHT", f, "RIGHT", -4, 0)
     n:SetHeight(16)
     f.count = n
+    -- Dungeon Journal installe et des objets a ajouter : le bouton prend la
+    -- place du compte
+    local dj = UI.Button(f, "", 96, function()
+        local added, why = ns.Raid.DJImport()
+        if added then
+            notice(L.DJ_IMPORTED:format(added))
+        else
+            notice(L.WRITE_FAILED:format(tostring(why)), true)
+        end
+    end)
+    dj:SetPoint("TOPRIGHT", 0, 0)
+    dj:Hide()
+    f.dj = dj
 
     local list = UI.List(f, 22, buildRow, updateRow)
     list:SetPoint("TOPLEFT", 0, -30)
@@ -144,6 +162,14 @@ end
 
 local function refresh(f)
     f.count:SetText(L.ITEMS_COUNT:format(count()))
+    local _, missing = ns.Raid.DJMissing()
+    local djOn = ns.Raid.DJ() ~= nil and missing > 0 and ns.Can("raids") and not ns.demo
+    f.dj:SetShown(djOn)
+    f.count:SetShown(not djOn)
+    if djOn then
+        f.dj:SetLabel(L.DJ_BUTTON:format(missing))
+        f.dj.tip = { L.DJ_TITLE, { L.DJ_TIP:format(missing), { L.DJ_AUTO, 0.6, 0.6, 0.6 } } }
+    end
     f.list:SetData((rows()), true)
 end
 

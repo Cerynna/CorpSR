@@ -31,6 +31,7 @@ Keine Website, kein Export, keine Tabelle. Die Daten laufen nur über den Addon-
 ## Funktionen
 
 - **SR der Woche**: 2 pro Woche (Einstellung des GM), auf jeden Gegenstand aus jedem Schlachtzug. Doppelter SR erlaubt.
+- **Dungeon Journal** (optionales Addon): Die Beute der Schlachtzüge wird Boss für Boss hinzugefügt, sobald sich ein Offizier mit dem Addon einloggt, und alle sehen sie. **Meine SR** listet die Bosse unter jedem Schlachtzug.
 - **Punkte**: Du verlierst einen reservierten Gegenstand → +10 Punkte darauf. Dein SR-Wurf = Wurf + Punkte.
 - **Klare Priorität**: SR > +1 > +1 hat Beute > +2 > Transmog, abgelesen am Würfelbereich.
 - **Schlachtzügler-Fenster**: der Gegenstand, deine Punkte, ein Knopf pro Wurfart, ein Zeitbalken, „Passen“.

@@ -31,6 +31,7 @@ Pas de site, pas d'export, pas de tableur. Les données passent uniquement par l
 ## Ce que fait CorpSR
 
 - **SR de la semaine** : 2 par semaine (réglage du GM), sur n'importe quel objet de n'importe quel raid. Double SR permis.
+- **Dungeon Journal** (addon facultatif) : le butin des raids s'ajoute boss par boss dès qu'un officier qui l'a se connecte, et tout le monde le voit. **Mes SR** liste les boss sous chaque raid.
 - **Points** : tu perds un objet que tu avais réservé → +10 points dessus. Ton jet SR = jet + points.
 - **Priorité claire** : SR > +1 > +1 DL > +2 > Transmo, lue dans la fourchette du jet.
 - **Fenêtre du raideur** : l'objet, tes points, un bouton par type de jet, une barre de temps, « Passer ».

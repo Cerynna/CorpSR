@@ -31,6 +31,7 @@ There is no website, no export, no spreadsheet. The data travels only through th
 ## Features
 
 - **Weekly SRs**: 2 per week (GM setting), on any item from any raid. Double SR allowed.
+- **Dungeon Journal** (optional addon): the raids' loot is added boss by boss as soon as an officer who has it logs in, and everyone sees it. **My SR** lists the bosses under each raid.
 - **Points**: you lose an item you reserved → +10 points on it. Your SR roll = roll + points.
 - **Clear priority**: SR > +1 > +1 looted > +2 > Transmog, read from the roll range.
 - **Raider window**: the item, your points, one button per roll type, a timer bar, “Pass”.

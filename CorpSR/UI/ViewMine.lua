@@ -28,6 +28,26 @@ local function groups()
     return out
 end
 
+-- boss d un raid, dans l ordre de ses objets (import de Dungeon Journal)
+local function bossesOf(r)
+    local out, seen = {}, {}
+    for _, i in ipairs(r.list) do
+        local b = r.boss and r.boss[i]
+        if b and not seen[b] then
+            seen[b] = true
+            out[#out + 1] = b
+        end
+    end
+    return out
+end
+
+-- filtre « raid » ou « raid|boss » -> cle du raid, boss (ou nil)
+local function splitGroup(v)
+    local k, b = tostring(v):match("^(.-)|(.+)$")
+    if k then return k, b end
+    return v, nil
+end
+
 -- groupe d un objet (le premier qui le contient)
 local function groupOf(st, item)
     for _, k in ipairs(st.raidOrder) do
@@ -89,7 +109,8 @@ end
 -- ajout d un objet (Raid.AddItem : sans raid a creer) et son message
 local ADD_WHY = { bad = "RAIDS_BAD_ID", guild = "MINE_NOT_GUILD", known = "MINE_KNOWN" }
 function V.AddItem(id, group)
-    local ok, why = ns.Raid.AddItem(id, group or ((V.group ~= "*") and V.group or nil))
+    local gk = splitGroup(V.group)
+    local ok, why = ns.Raid.AddItem(id, group or ((gk ~= "*") and gk or nil))
     if ok then return ns.Panel.Notice(L.MINE_ADDED), true end
     if ADD_WHY[why] then return ns.Panel.Notice(L[ADD_WHY[why]], why ~= "known") end
     return ns.Panel.Notice(L.WRITE_FAILED:format(tostring(why)), true)
@@ -109,6 +130,9 @@ local function buildRow(list)
     r:SetScript("OnEnter", function(self)
         local d = self.d
         local lines = { { L.TIP_POINTS:format(d.pts), 1, 0.82, 0.25 } }
+        if d.boss then
+            lines[#lines + 1] = { L.TIP_BOSS:format(d.boss, d.group and ns.RaidName(d.group) or ""), 0.85, 0.85, 0.85 }
+        end
         if d.mine > 0 then lines[#lines + 1] = L.TIP_MINE:format(d.mine) end
         if d.locked then
             local names = {}
@@ -130,7 +154,7 @@ local function updateRow(r, d, index)
     r:Shade(index, d.mine > 0)
     r.icon:SetItem(d.item)
     r.cols.name:SetText(ns.ItemText(d.item))
-    r.cols.raid:SetText(UI.Hex("dim") .. (d.group and ns.RaidName(d.group) or "") .. "|r")
+    r.cols.raid:SetText(UI.Hex("dim") .. (d.boss or (d.group and ns.RaidName(d.group)) or "") .. "|r")
     r.cols.mine:SetText(d.mine > 0 and (UI.Hex("accent") .. "SR ×" .. d.mine .. "|r") or "")
     r.cols.pts:SetText(d.pts > 0 and (UI.Hex("gold") .. L.PTS:format(d.pts) .. "|r") or UI.Hex("dim") .. "0|r")
     if d.mine > 0 then
@@ -155,7 +179,13 @@ local function build(parent)
     -- ligne 1 : filtre par raid, recherche, ajouter un objet
     local group = UI.Cycle(f, 170, function()
         local out = { { "*", L.GROUP_ALL } }
-        for _, r in ipairs(groups()) do out[#out + 1] = { r.key, ns.RaidName(r) } end
+        for _, r in ipairs(groups()) do
+            out[#out + 1] = { r.key, ns.RaidName(r) }
+            -- ses boss juste dessous (objets importes de Dungeon Journal)
+            for _, b in ipairs(bossesOf(r)) do
+                out[#out + 1] = { r.key .. "|" .. b, "   " .. UI.Hex("dim") .. "›|r " .. b }
+            end
+        end
         return out
     end, function() return V.group end, function(v)
         V.group = v
@@ -299,14 +329,18 @@ local function refresh(f)
     for _, i in ipairs(my) do counts[i] = (counts[i] or 0) + 1 end
     local who = locked and guildSR(st, w) or {}
     local seen, rows = {}, {}
+    local gk, gb = splitGroup(V.group)
     local function add(item, g, order)
         if seen[item] then return end
         seen[item] = true
-        if V.group ~= "*" and (not g or g.key ~= V.group) then return end
+        if gk ~= "*" and (not g or g.key ~= gk) then return end
+        local boss = ns.BossOf(item)
+        if gb and boss ~= gb then return end
         local name = ns.Item(item) or ""
-        if V.query ~= "" and not name:lower():find(V.query, 1, true) then return end
+        if V.query ~= "" and not name:lower():find(V.query, 1, true)
+            and not (boss and boss:lower():find(V.query, 1, true)) then return end
         rows[#rows + 1] = {
-            item = item, group = g, order = order, mine = counts[item] or 0,
+            item = item, group = g, boss = boss, order = order, mine = counts[item] or 0,
             pts = J.Points(st, ns.Me(), item), locked = locked ~= nil, who = who[item],
         }
     end

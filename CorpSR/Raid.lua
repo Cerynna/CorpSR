@@ -143,11 +143,163 @@ local function known(id)
     return false
 end
 
+------------------------------------------------------------------------------
+-- Dungeon Journal (addon d Exehn, facultatif) : les objets des raids, boss
+-- par boss (demande du 10/12). CorpSR lit seulement son espace public
+-- ForeverDungeonJournal_NS (RAIDS, DB, RaidName, ContentLocales) : rien
+-- n est copie dans CorpSR, rien n est change chez lui. Un officier (droit
+-- « raids ») qui l a ajoute a la connexion ce qui manque aux objets de la
+-- guilde : toute la guilde les voit ensuite, meme sans Dungeon Journal.
+------------------------------------------------------------------------------
+
+local DJ_PREFIX = "DJ:"
+
+local function dj()
+    local F = rawget(_G, "ForeverDungeonJournal_NS")
+    if type(F) ~= "table" or type(F.RAIDS) ~= "table" or type(F.DB) ~= "table" then return nil end
+    return F
+end
+G.DJ = dj
+
+-- noms dans la langue du client (traductions de Dungeon Journal)
+local function djRaidName(F, raid)
+    if type(F.RaidName) == "function" then
+        local ok, n = pcall(F.RaidName, raid)
+        if ok and type(n) == "string" and n ~= "" then return n end
+    end
+    return tostring(raid.page or raid.key)
+end
+local function djBossName(F, english)
+    local lang = GetLocale and GetLocale() or "enUS"
+    local c = type(F.ContentLocales) == "table" and F.ContentLocales[lang]
+    local t = type(c) == "table" and type(c.bosses) == "table" and c.bosses[english]
+    return (type(t) == "string" and t ~= "") and t or english
+end
+
+--- Les raids de Dungeon Journal : { key, page, name, items = { id... },
+-- boss = { [id] = nom du boss } }, objets epiques (ou mieux) dans l ordre
+-- des boss ; le butin des trash vient en dernier.
+local djCache, djFrom
+function G.DJRaids()
+    local F = dj()
+    if not F then return {} end
+    -- les donnees de Dungeon Journal ne bougent pas apres son chargement
+    if djFrom == F and djCache then return djCache end
+    local out = {}
+    for _, raid in ipairs(F.RAIDS) do
+        local data = type(raid) == "table" and type(raid.key) == "string" and raid.page and F.DB[raid.page]
+        if type(data) == "table" and type(data.bosses) == "table" then
+            local g = { key = DJ_PREFIX .. raid.key, page = raid.page, name = djRaidName(F, raid), items = {}, boss = {} }
+            for _, b in ipairs(data.bosses) do
+                if type(b) == "table" and type(b.loot) == "table" then
+                    local who = b.trash and ns.L.DJ_TRASH or djBossName(F, tostring(b.name or "?"))
+                    for _, it in ipairs(b.loot) do
+                        local id = type(it) == "table" and tonumber(it[1])
+                        local q = type(it) == "table" and tonumber(it[4]) or 4
+                        if id and id >= 1 and id <= 10000000 and id == math.floor(id) and q >= G.MIN_QUALITY and not g.boss[id] then
+                            g.items[#g.items + 1] = id
+                            g.boss[id] = who:sub(1, 64)
+                        end
+                    end
+                end
+            end
+            if #g.items > 0 then out[#out + 1] = g end
+        end
+    end
+    djCache, djFrom = out, F
+    return out
+end
+
+--- Boss d un objet d apres Dungeon Journal (s il est installe ici).
+function G.DJBossOf(id)
+    for _, g in ipairs(G.DJRaids()) do
+        if g.boss[id] then return g.boss[id], g.name end
+    end
+    return nil
+end
+
+--- Objets de Dungeon Journal que la guilde ne connait pas encore, raid par
+-- raid : { { key, name, add = { id... }, bo = { [id] = boss } } }, total.
+-- Un raid retire des listes, ou un objet retire a la main, n est pas remis.
+function G.DJMissing()
+    local st = ns.State()
+    local out, n = {}, 0
+    for _, g in ipairs(G.DJRaids()) do
+        local r = st.raids[g.key]
+        if not (r and r.gone) then
+            local add, bo = {}, {}
+            for _, id in ipairs(g.items) do
+                if not known(id) and not (r and r.removed and r.removed[id]) then
+                    add[#add + 1] = id
+                    bo[id] = g.boss[id]
+                end
+            end
+            if #add > 0 then
+                out[#out + 1] = { key = g.key, name = g.name, add = add, bo = bo }
+                n = n + #add
+            end
+        end
+    end
+    return out, n
+end
+
+--- Ajoute aux objets de la guilde ceux de Dungeon Journal qui manquent
+-- (droit « raids »). Rend le nombre d objets ajoutes, ou nil et la raison.
+function G.DJImport()
+    if not dj() then return nil, "nodj" end
+    if ns.demo then return nil, "demo" end
+    if not ns.InGuild() then return nil, "guild" end
+    if not ns.Can("raids") then return nil, "right" end
+    local list, n = G.DJMissing()
+    for _, g in ipairs(list) do
+        -- 300 objets au plus par ecriture
+        for s = 1, #g.add, 300 do
+            local part, bo = {}, {}
+            for x = s, math.min(#g.add, s + 299) do
+                local id = g.add[x]
+                part[#part + 1] = id
+                bo[id] = g.bo[id]
+            end
+            local ok, why = ns.Write("raid", { r = g.key, nm = g.name:sub(1, 64), add = part, bo = bo })
+            if not ok then return nil, why end
+        end
+    end
+    return n
+end
+
+--- A la connexion d un officier qui a Dungeon Journal : l import se fait seul.
+function G.DJAuto()
+    if not ns.store or not dj() or ns.demo or not ns.InGuild() or not ns.Can("raids") then return end
+    local n = G.DJImport()
+    if n and n > 0 then ns.Say(ns.L.DJ_IMPORTED:format(n)) end
+end
+ns.Event("PLAYER_LOGIN", function() ns.Later("djImport", 30, G.DJAuto) end)
+
+-- groupe Dungeon Journal du raid ou l on est : nom de l instance compare au
+-- nom du raid (langue du client ou anglais), sans espaces ni ponctuation
+local function bare(s) return (tostring(s):lower():gsub("^the%s+", ""):gsub("[%s%p]", "")) end
+function G.DJGroupOf(instName)
+    local F = dj()
+    if not F or type(instName) ~= "string" or issecret(instName) then return nil end
+    local want = bare(instName)
+    local st = ns.State()
+    for _, raid in ipairs(F.RAIDS) do
+        if type(raid) == "table" and type(raid.key) == "string"
+            and (bare(raid.page or "") == want or bare(djRaidName(F, raid)) == want) then
+            local r = st.raids[DJ_PREFIX .. raid.key]
+            if r and not r.gone then return r.key end
+        end
+    end
+    return nil
+end
+
 --- Inscrit des objets vus en tombant dans le groupe de l instance.
 function G.Learn(ids)
     if ns.demo or not ns.InGuild() then return 0 end
     local key, name, inst = G.CurrentZone()
     if not key then return 0 end
+    -- l instance a son raid Dungeon Journal : les objets y vont
+    key = G.DJGroupOf(name) or key
     local add, seen = {}, {}
     for _, id in ipairs(ids) do
         if not known(id) and not seen[id] then
@@ -176,7 +328,11 @@ function G.AddItem(id, group)
         key = group
     else
         key, name, inst = G.CurrentZone()
-        if not key then key, name = "MISC", ns.L.GROUP_MISC end
+        if key then
+            key = G.DJGroupOf(name) or key
+        else
+            key, name = "MISC", ns.L.GROUP_MISC
+        end
     end
     local ok, why = ns.Write("raid", { r = key, nm = name, inst = inst, add = { id } })
     if not ok then return nil, why end

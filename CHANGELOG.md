@@ -4,6 +4,22 @@ Each version has its notes in English, then in French. The release action publis
 
 Chaque version a ses notes en anglais, puis en français. L'action de publication reprend la section de la version du tag sur GitHub et sur Wago.
 
+## 0.4.32
+
+**English**
+
+- Dungeon Journal (optional addon by Exehn): when an officer with the Items right has it, the raids' loot (Barrow Deeps, Hyjal Summit, Onyxia's Lair) is added to the guild's known items by itself at login, boss by boss. Everyone sees it, even without Dungeon Journal, so items can be reserved before they ever drop.
+- My SR lists each raid's bosses under it: pick a boss to see only its loot. Rows show the boss, and the search also finds boss names.
+- The Items tab shows "Raid · Boss" as origin, and a "Journal +N" button imports on demand. An item removed by hand is never brought back.
+- Items that drop in a raid known by Dungeon Journal go into that raid's list.
+
+**Français**
+
+- Dungeon Journal (addon facultatif d'Exehn) : quand un officier qui a le droit Objets l'a installé, le butin des raids (Barrow Deeps, Sommet d'Hyjal, Repaire d'Onyxia) s'ajoute tout seul aux objets de la guilde à sa connexion, boss par boss. Tout le monde le voit, même sans Dungeon Journal : on peut réserver un objet avant qu'il soit tombé une seule fois.
+- Mes SR liste les boss sous chaque raid : choisis un boss pour ne voir que son butin. Les lignes montrent le boss, et la recherche trouve aussi les noms de boss.
+- L'onglet Objets donne l'origine « Raid · Boss », et un bouton « Journal +N » lance l'import à la demande. Un objet retiré à la main n'est jamais remis.
+- Un objet qui tombe dans un raid connu de Dungeon Journal rejoint la liste de ce raid.
+
 ## 0.4.31
 
 **English**

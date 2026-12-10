@@ -128,6 +128,18 @@ local function isNames(v)
     return true
 end
 
+-- boss des objets d un raid : { [itemID] = nom du boss } (import depuis
+-- Dungeon Journal, 10/12)
+local function isBosses(v)
+    if type(v) ~= "table" then return false end
+    local n = 0
+    for k, x in pairs(v) do
+        n = n + 1
+        if n > 400 or not (isItem(k) and isStr(x, 64)) then return false end
+    end
+    return true
+end
+
 local FORM = {
     cfg = function(e) return type(e.c) == "table" end,
     raid = function(e)
@@ -136,6 +148,7 @@ local FORM = {
             and (e.add == nil or isList(e.add, 300, isItem))
             and (e.del == nil or isList(e.del, 300, isItem))
             and (e.drop == nil or type(e.drop) == "boolean")
+            and (e.bo == nil or isBosses(e.bo))
     end,
     sr = function(e)
         return (e.r == nil or isStr(e.r, 32)) and (e.p == nil or isKey(e.p)) and isList(e.i, 10, isItem)
@@ -369,14 +382,23 @@ function APPLY.raid(st, e)
     if e.nm and (e.del or not r.nm) then r.nm = e.nm end
     if e.inst then r.inst = e.inst end
     for _, i in ipairs(e.add or {}) do
+        if r.removed then r.removed[i] = nil end
         if not r.items[i] then
             r.items[i] = true
             r.list[#r.list + 1] = i
         end
     end
+    if e.bo then
+        r.boss = r.boss or {}
+        for i, name in pairs(e.bo) do r.boss[i] = name end
+    end
     for _, i in ipairs(e.del or {}) do
+        -- retire a la main : l import de Dungeon Journal ne le remet pas
+        r.removed = r.removed or {}
+        r.removed[i] = true
         if r.items[i] then
             r.items[i] = nil
+            if r.boss then r.boss[i] = nil end
             for x = #r.list, 1, -1 do
                 if r.list[x] == i then table.remove(r.list, x) end
             end

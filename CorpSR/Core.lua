@@ -238,7 +238,24 @@ function ns.RaidName(r)
     if type(r) == "string" then r = ns.State().raids[r] or { key = r } end
     local zone = r.inst and GetRealZoneText and api(GetRealZoneText, r.inst)
     if type(zone) == "string" and zone ~= "" then return zone end
+    -- raid importe de Dungeon Journal : son nom dans la langue du client
+    local F = type(r.key) == "string" and r.key:find("^DJ:") and ns.Raid and ns.Raid.DJ and ns.Raid.DJ()
+    if F and type(F.RaidName) == "function" then
+        local ok, n = pcall(F.RaidName, r.key:sub(4))
+        if ok and type(n) == "string" and n ~= "" and n ~= r.key:sub(4) then return n end
+    end
     return r.nm or r.key
+end
+
+--- Boss qui fait tomber un objet : celui inscrit avec l objet (import de
+-- Dungeon Journal), sinon celui que Dungeon Journal donne ici. nil si inconnu.
+function ns.BossOf(item)
+    local st = ns.State()
+    for _, k in ipairs(st.raidOrder) do
+        local r = st.raids[k]
+        if r and not r.gone and r.boss and r.boss[item] then return r.boss[item] end
+    end
+    return ns.Raid and ns.Raid.DJBossOf and (ns.Raid.DJBossOf(item))
 end
 
 --- Nom d une soiree : son raid (anciennes soirees) ou « soiree du jj/mm ».

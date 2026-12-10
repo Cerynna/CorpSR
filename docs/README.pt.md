@@ -31,6 +31,7 @@ Sem site, sem exportação, sem planilha. Os dados passam só pelo canal de addo
 ## Recursos
 
 - **SR da semana**: 2 por semana (ajuste do GM), em qualquer item de qualquer raide. SR duplo permitido.
+- **Dungeon Journal** (addon opcional): o saque das raides é adicionado chefe por chefe assim que um oficial que o tem entra, e todos o veem. **Meus SR** lista os chefes sob cada raide.
 - **Pontos**: você perde um item que reservou → +10 pontos nele. Sua rolagem SR = rolagem + pontos.
 - **Prioridade clara**: SR > +1 > +1 já saqueou > +2 > Transmog, lida na faixa da rolagem.
 - **Janela do raider**: o item, seus pontos, um botão por tipo de rolagem, uma barra de tempo, «Passar».

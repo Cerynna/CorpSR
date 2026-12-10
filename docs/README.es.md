@@ -31,6 +31,7 @@ Sin web, sin exportar, sin hojas de cálculo. Los datos solo viajan por el canal
 ## Funciones
 
 - **SR de la semana**: 2 por semana (ajuste del GM), en cualquier objeto de cualquier banda. Doble SR permitido.
+- **Dungeon Journal** (addon opcional): el botín de las bandas se añade jefe por jefe en cuanto se conecta un oficial que lo tiene, y todos lo ven. **Mis SR** muestra los jefes bajo cada banda.
 - **Puntos**: pierdes un objeto que habías reservado → +10 puntos en él. Tu tirada SR = tirada + puntos.
 - **Prioridad clara**: SR > +1 > +1 ya botín > +2 > Transfiguración, según el rango de la tirada.
 - **Ventana del jugador**: el objeto, tus puntos, un botón por tipo de tirada, una barra de tiempo, «Pasar».
