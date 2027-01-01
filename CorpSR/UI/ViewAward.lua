@@ -98,6 +98,22 @@ local COLS = {
     { "total", 50, "RIGHT" }, { "st", 96, "RIGHT" },
 }
 
+-- objets deja recus par un candidat, pour son infobulle (les plus recents)
+local MAX_LOOTS = 8
+local function lootLines(lines, p)
+    local list = ns.Loots(p)
+    if #list == 0 then
+        lines[#lines + 1] = { L.TIP_LOOTS_NONE, 0.6, 0.6, 0.6 }
+        return
+    end
+    lines[#lines + 1] = { L.TIP_LOOTS:format(#list), 1, 0.82, 0.25 }
+    for x = 1, math.min(#list, MAX_LOOTS) do
+        local a = list[x]
+        lines[#lines + 1] = L.TIP_LOOTS_LINE:format(ns.ItemText(a.i), ns.CatLabel(a.c), ns.Day(a.t))
+    end
+    if #list > MAX_LOOTS then lines[#lines + 1] = { L.TIP_LOOTS_MORE:format(#list - MAX_LOOTS), 0.6, 0.6, 0.6 } end
+end
+
 local function buildRow(list)
     local r = UI.Row(list)
     r.icon = UI.Icon(r, 18)
@@ -124,8 +140,12 @@ local function buildRow(list)
             end
             UI.Tip(self, nil, lines, d.rec.e.i)
         elseif d.kind == "cand" then
-            UI.Tip(self, D.NameOf(d.c.p), { d.c.manual and L.AW_MANUAL or L.AW_FROM_CHAT,
-                { L.AW_FORCE_TIP, 0.6, 0.6, 0.6 }, { L.AW_REMOVE_TIP, 0.6, 0.6, 0.6 } })
+            local lines = { d.c.manual and L.AW_MANUAL or L.AW_FROM_CHAT, " " }
+            lootLines(lines, d.c.p)
+            lines[#lines + 1] = " "
+            lines[#lines + 1] = { L.AW_FORCE_TIP, 0.6, 0.6, 0.6 }
+            lines[#lines + 1] = { L.AW_REMOVE_TIP, 0.6, 0.6, 0.6 }
+            UI.Tip(self, D.NameOf(d.c.p), lines)
         end
     end)
     r:SetScript("OnLeave", UI.HideTip)

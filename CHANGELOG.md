@@ -4,6 +4,16 @@ Each version has its notes in English, then in French. The release action publis
 
 Chaque version a ses notes en anglais, puis en français. L'action de publication reprend la section de la version du tag sur GitHub et sur Wago.
 
+## 0.4.35
+
+**English**
+
+- Loot window: hovering a player in the roll list now also shows the items they already received, newest first, with the category and the date (8 at most, then the count of older ones). Cancelled awards, the guild bank and disenchanting are left out.
+
+**Français**
+
+- Fenêtre d'attribution : au survol d'un joueur dans la liste des jets, l'infobulle montre aussi les objets qu'il a déjà reçus, du plus récent au plus ancien, avec la catégorie et la date (8 au plus, puis le nombre des plus anciens). Les attributions annulées, la banque de guilde et le désenchantement ne comptent pas.
+
 ## 0.4.34
 
 **English**

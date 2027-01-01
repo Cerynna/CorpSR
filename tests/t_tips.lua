@@ -114,3 +114,62 @@ Test("fenetre du raideur : la grande icone montre l objet", function()
     Eq(bad, "", "survol sans l objet")
     Eq(#FS.errors, 0, "erreurs")
 end)
+
+-- 01/01 : dans la liste des jets, l infobulle d un candidat liste les objets
+-- qu il a deja recus
+
+Test("candidat : ses objets deja recus, sans annules, banque ni desenchantement", function()
+    local FS, ns = demoGame()
+    local D, AW = ns.Distrib, ns.AwardWindow
+    local said = {}
+    GameTooltip.SetOwner = function() said = {} end
+    GameTooltip.SetText = function(_, t) said[#said + 1] = t end
+    GameTooltip.AddLine = function(_, t) said[#said + 1] = t end
+    local function has(text)
+        for _, l in ipairs(said) do
+            if l:find(text, 1, true) then return true end
+        end
+        return false
+    end
+    ns.SessionActions.Open()
+    local s = D.LiveSession()
+    Ok(D.Start(17076, 1), "objet lance")
+    -- un joueur du raid sans aucun gain
+    local p
+    for _, m in ipairs(D.cur.group.list) do
+        if not p and m.key ~= ns.Me() and #ns.Loots(m.key) == 0 then p = m.key end
+    end
+    Ok(p, "un joueur sans gain")
+    Ok(D.Manual(p, "ms", 42), "son jet")
+    AW.Show()
+    FS.Layout()
+    local function hover()
+        for _, r in ipairs(AW.View().list.rows) do
+            if r:IsVisible() and r.d.kind == "cand" and r.d.c.p == p then r._scripts.OnEnter(r) end
+        end
+        return table.concat(said, " | ")
+    end
+    local text = hover()
+    Eq(said[1], D.NameOf(p), "titre : le joueur")
+    Ok(has("Aucun objet reçu"), "rien recu : " .. text)
+    local function award(item, cat, who) return ns.Write("award", { s = s.id, i = item, p = who or p, c = cat, r = 50 }) end
+    Ok(award(17001, "ms"), "ecriture ms")
+    Ok(award(17002, "mog"), "ecriture mog")
+    Ok(award(17003, "de"), "ecriture de")
+    Ok(award(17004, "ms", ns.Me()), "ecriture d un autre")
+    local wrong = award(17005, "os")
+    Ok(wrong, "ecriture os")
+    Ok(ns.Write("undo", { ref = ns.Journal.Id(wrong), y = "erreur" }), "annulation")
+    text = hover()
+    Ok(has("Objets déjà reçus : 2"), "compte : " .. text)
+    Ok(has(ns.ItemText(17001)) and has(ns.ItemText(17002)), "les deux objets : " .. text)
+    Ok(has(ns.CatLabel("mog")) and has(ns.Day(ns.Now())), "categorie et date : " .. text)
+    Ok(not has(ns.ItemText(17003)) and not has(ns.ItemText(17004)) and not has(ns.ItemText(17005)), "rien d autre : " .. text)
+    Eq(ns.Loots(p)[1].i, 17002, "le plus recent d abord")
+    -- longue liste : huit objets, et le compte du reste
+    for x = 1, 9 do award(17100 + x, "ms") end
+    text = hover()
+    Ok(has("+3 plus anciens"), "reste : " .. text)
+    Ok(has(ns.ItemText(17109)) and not has(ns.ItemText(17001)), "les plus recents : " .. text)
+    Eq(#FS.errors, 0, "erreurs")
+end)
