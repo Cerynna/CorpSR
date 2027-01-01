@@ -4,6 +4,26 @@ Each version has its notes in English, then in French. The release action publis
 
 Chaque version a ses notes en anglais, puis en français. L'action de publication reprend la section de la version du tag sur GitHub et sur Wago.
 
+## 0.4.33
+
+**English**
+
+- Automatic master looter, for whoever has the Loot right. Four checkboxes at the top of the To hand over tab, all ticked at first:
+  - **Auto ML**: in a raid you lead, the loot method switches by itself to Master Looter, you, once per group (out of combat). A change made by hand afterwards is left alone.
+  - **Loot all**: as master looter, opening loot puts everything in your bags (gold too). Hold Shift while opening the loot to do it by hand.
+  - **Greens to DE**: green items go straight to the session's disenchanter. Out of range, they stay in your bags and are added to To hand over, for them.
+  - **Nobody → DE**: with a disenchanter, "Nobody" gives them the item at once. The click announces it in raid chat.
+- If the game refuses one of these actions to CorpSR, a chat message says how to do it by hand, and CorpSR stops trying until the next version.
+
+**Français**
+
+- Maître du butin automatique, pour celui qui a le droit Attribuer. Quatre cases en haut de l'onglet À remettre, toutes cochées au départ :
+  - **ML auto** : en raid, quand tu le mènes, le mode de butin passe tout seul en Maître du butin, toi, une fois par groupe (hors combat). Un changement fait ensuite à la main n'est pas défait.
+  - **Tout ramasser** : maître du butin, quand tu ouvres un butin, tout part dans tes sacs (l'or aussi). Maj enfoncée en ouvrant le butin : à la main.
+  - **Verts au DE** : les objets verts vont directement au désenchanteur de la session. Trop loin, ils restent dans tes sacs et s'ajoutent à À remettre, pour lui.
+  - **Personne → DE** : avec un désenchanteur, « Personne » lui donne l'objet tout de suite. Le clic l'annonce dans le chat de raid.
+- Si le jeu refuse une de ces actions à CorpSR, un message dans le chat dit comment le faire à la main, et CorpSR n'essaie plus jusqu'à la prochaine version.
+
 ## 0.4.32
 
 **English**

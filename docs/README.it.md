@@ -38,6 +38,7 @@ Niente sito, niente esportazioni, niente fogli di calcolo. I dati passano solo d
 - **Finestra di assegnazione** per il maestro del bottino: tiri in diretta, parità, vincitore a scelta, avanzi (banca di gilda, disincanto).
 - **Annunci in incursione** all'inizio e alla fine di ogni oggetto.
 - **Consegna**: tentativo di scambio, sussurro pronto, elenco di ciò che resta da consegnare, un disincantatore per la sessione.
+- **Maestro del bottino automatico**: in un'incursione che guidi, il metodo di bottino passa a Maestro del bottino, tu. Quando apri il bottino, tutto finisce nelle tue borse, i verdi vanno al disincantatore della sessione e «Nessuno» gli dà l'oggetto. Una casella per ciascuna cosa nella scheda **Da consegnare**.
 - **`!SR` via sussurro** per i PUG (giocatori fuori dalla gilda) e chiunque non abbia l'addon: non serve installarlo.
 - **Cronologia completa**: tutto viene registrato; correzioni e annullamenti con motivo, reversibili.
 - **Impostazioni del GM**: valori e diritti grado per grado, azzeramento completo.
@@ -72,7 +73,7 @@ Niente sito, niente esportazioni, niente fogli di calcolo. I dati passano solo d
 3. Scegli l'oggetto, poi **Avvia**: il tuo clic annuncia l'oggetto nella chat d'incursione, con gli intervalli e il tempo.
 4. I tiri arrivano in diretta. Allo scadere del tempo, **Conferma** (o **Ritira parità**): il tuo clic annuncia il vincitore.
 5. CorpSR prova ad aprire uno scambio con il vincitore e ci mette l'oggetto. Altrimenti un sussurro è pronto su un pulsante. La scheda **Da consegnare** ricorda chi aspetta ancora cosa.
-6. Nessuno lo vuole? Banca di gilda o disincanto.
+6. Nessuno lo vuole? Banca di gilda o disincanto. Con un disincantatore per la sessione, **Nessuno** gli dà subito l'oggetto.
 
 ![Finestra di assegnazione](https://raw.githubusercontent.com/Cerynna/CorpSR/main/docs/images/en/Attribution.png)
 

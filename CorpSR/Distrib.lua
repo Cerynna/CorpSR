@@ -310,13 +310,19 @@ function D.Validate()
     return #win.list, left
 end
 
+--- « Personne » possible : pas de gagnant (ou des ex aequo).
+function D.CanNoTaker()
+    local cur = D.cur
+    if not cur then return false end
+    local res = cur.attr:Result()
+    return not (#res.winners > 0 and not res.tie)
+end
+
 --- Personne ne veut l objet : il passe en « reste » (choix du distributeur).
 function D.NoTaker()
     local cur = D.cur
-    if not cur then return end
-    local res = cur.attr:Result()
+    if not D.CanNoTaker() then return end
     local left = cur.count - #cur.attr.won
-    if #res.winners > 0 and not res.tie then return end
     local l = { item = cur.item, count = math.max(1, left), sid = cur.sid, dr = cur.dr, cr = creditors(cur) }
     D.Finish()
     D.leftover = l

@@ -4,6 +4,8 @@
     Ce que le distributeur doit encore donner (Deliver.lua) : l objet, a
     qui, pourquoi (categorie), ou en est la remise. En haut, le
     desenchanteur de la soiree (une personne du raid, liste deroulante).
+    Dessous, les cases des automatismes du maitre du butin (MasterLoot.lua) :
+    « ML auto », « Tout ramasser », « Verts au DE », « Personne → DE ».
     En bas, sur la ligne choisie (clic ; par defaut la premiere a
     remettre) : « MP a Nom » (bouton securise : le clic envoie le MP
     prepare), « Echanger » (ouvre l echange), « Remis » (a la main),
@@ -76,6 +78,38 @@ local function updateRow(r, e, index)
     r.cols.st:SetText(UI.Hex(STATE_COLOR[e.st] or "dim") .. (L["DV_ST_" .. e.st] or e.st) .. "|r")
 end
 
+-- une case d automatisme (MasterLoot.lua) : case et libelle cliquables
+local ML = ns.MasterLoot
+local OPT_W = 132
+local OPT_BLOCK = { auto = "SetLootMethod", collect = "GiveMasterLoot", greens = "GiveMasterLoot" }
+local function option(f, k)
+    local b = CreateFrame("Button", nil, f)
+    b:SetSize(OPT_W, 18)
+    local function toggle() ML.SetOpt(k, not ML.Opt(k)) end
+    local box = UI.Check(b, toggle)
+    box:SetPoint("LEFT", 2, 0)
+    local t = UI.Text(b, "GameFontHighlightSmall")
+    t:SetPoint("LEFT", box, "RIGHT", 5, 0)
+    t:SetPoint("RIGHT", b, "RIGHT", 0, 0)
+    t:SetHeight(16)
+    t:SetText(L["ML_OPT_" .. k])
+    b.label = t
+    b:SetScript("OnClick", toggle)
+    local function tip(self)
+        local lines = { L["ML_OPT_" .. k .. "_TIP"] }
+        if OPT_BLOCK[k] and ML.Blocked(OPT_BLOCK[k]) then lines[2] = { L.ML_OPT_BLOCKED, 1, 0.4, 0.4 } end
+        UI.Tip(self, L["ML_OPT_" .. k], lines)
+    end
+    b:SetScript("OnEnter", tip)
+    b:SetScript("OnLeave", UI.HideTip)
+    box:SetScript("OnEnter", tip)
+    function b:Update()
+        box:SetValue(ML.Opt(k))
+        t:SetAlpha((OPT_BLOCK[k] and ML.Blocked(OPT_BLOCK[k])) and 0.45 or 1)
+    end
+    return b
+end
+
 local function build(parent)
     local f = CreateFrame("Frame", nil, parent)
 
@@ -112,8 +146,16 @@ local function build(parent)
     count:SetHeight(16)
     f.count = count
 
+    -- les automatismes du maitre du butin
+    f.opts = {}
+    for i, k in ipairs(ML.OPTS) do
+        local o = option(f, k)
+        if i == 1 then o:SetPoint("TOPLEFT", 0, -26) else o:SetPoint("LEFT", f.opts[i - 1], "RIGHT", 4, 0) end
+        f.opts[i] = o
+    end
+
     local list = UI.List(f, 22, buildRow, updateRow)
-    list:SetPoint("TOPLEFT", 0, -28)
+    list:SetPoint("TOPLEFT", 0, -48)
     list:SetPoint("BOTTOMRIGHT", 0, 28)
     list.emptyText:SetText(L.DV_EMPTY)
     f.list = list
@@ -167,12 +209,14 @@ local function build(parent)
         w = w or self:GetWidth()
         if not w or w <= 0 then return end
         UI.FitRow({ self.mpAnchor, self.trade, self.done, self.remove, self.clear }, { 176, 96, 80, 80, 140 }, w - 8)
+        UI.FitRow(self.opts, { OPT_W, OPT_W, OPT_W, OPT_W }, w - 8)
     end)
     return f
 end
 
 local function refresh(f)
     f.de:Update()
+    for _, o in ipairs(f.opts) do o:Update() end
     local n = X.Pending()
     f.count:SetText(L.DV_COUNT:format(n))
     f.list:SetData(rows(), true)

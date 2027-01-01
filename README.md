@@ -38,6 +38,7 @@ There is no website, no export, no spreadsheet. The data travels only through th
 - **Loot window** for the master looter: live rolls, ties, a winner of your choice, leftovers (guild bank, disenchant).
 - **Raid announcements** for the start and the end of each item.
 - **Handing over**: trade attempt, ready whisper, list of what is still owed, a disenchanter for the session.
+- **Automatic master looter**: in a raid you lead, the loot method switches to Master Looter, you. When you open loot, everything goes into your bags, greens go to the session's disenchanter, and “Nobody” gives the item to them. One checkbox each in the **To hand over** tab.
 - **`!SR` by whisper** for pickups (PUGs) and anyone without the addon: no need to install it.
 - **Full history**: every change is written down; corrections and cancellations need a reason and can be undone.
 - **GM settings**: values and rights rank by rank, full reset.
@@ -72,7 +73,7 @@ There is no website, no export, no spreadsheet. The data travels only through th
 3. Pick the item, then **Start**: your click announces the item in raid chat, with the ranges and the time.
 4. Rolls come in live. When time is up, **Validate** (or **Reroll ties**): your click announces the winner.
 5. CorpSR tries to open a trade with the winner and puts the item in it. Otherwise a whisper is ready on a button. The **To hand over** tab remembers who is still owed what.
-6. Nobody wants it? Guild bank or disenchant.
+6. Nobody wants it? Guild bank or disenchant. With a disenchanter for the session, **Nobody** gives it to them at once.
 
 ![Loot window](https://raw.githubusercontent.com/Cerynna/CorpSR/main/docs/images/en/Attribution.png)
 

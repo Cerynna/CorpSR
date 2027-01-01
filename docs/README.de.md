@@ -38,6 +38,7 @@ Keine Website, kein Export, keine Tabelle. Die Daten laufen nur über den Addon-
 - **Vergabe-Fenster** für den Plündermeister: Würfe live, Gleichstände, Gewinner nach Wahl, Reste (Gildenbank, Entzaubern).
 - **Ansagen im Schlachtzug** zu Beginn und am Ende jedes Gegenstands.
 - **Übergabe**: Handelsversuch, vorbereitetes Flüstern, Liste offener Übergaben, ein Entzauberer für die Sitzung.
+- **Automatischer Plündermeister**: In einem Schlachtzug, den du leitest, wechselt die Plündermethode auf Plündermeister, du. Öffnest du die Beute, landet alles in deinen Taschen, Grüne gehen an den Entzauberer der Sitzung, und „Niemand“ gibt ihm den Gegenstand. Je ein Kästchen im Reiter **Zu übergeben**.
 - **`!SR` per Flüstern** für Randoms (Spieler außerhalb der Gilde) und alle ohne das Addon: Installieren ist nicht nötig.
 - **Vollständiger Verlauf**: Alles wird festgehalten; Korrekturen und Stornos mit Begründung, rückgängig zu machen.
 - **Einstellungen des GM**: Werte und Rechte Rang für Rang, vollständiges Zurücksetzen.
@@ -72,7 +73,7 @@ Keine Website, kein Export, keine Tabelle. Die Daten laufen nur über den Addon-
 3. Wähle den Gegenstand, dann **Starten**: Dein Klick sagt den Gegenstand im Schlachtzugschat an, mit Würfelbereichen und Zeit.
 4. Die Würfe kommen live an. Wenn die Zeit um ist, **Bestätigen** (oder **Gleichstand neu**): Dein Klick sagt den Gewinner an.
 5. CorpSR versucht, einen Handel mit dem Gewinner zu öffnen, und legt den Gegenstand hinein. Sonst liegt ein Flüstern auf einem Knopf bereit. Der Reiter **Zu übergeben** merkt sich, wer noch was bekommt.
-6. Niemand will ihn? Gildenbank oder Entzaubern.
+6. Niemand will ihn? Gildenbank oder Entzaubern. Mit einem Entzauberer für die Sitzung gibt **Niemand** ihm den Gegenstand sofort.
 
 ![Vergabe-Fenster](https://raw.githubusercontent.com/Cerynna/CorpSR/main/docs/images/en/Attribution.png)
 

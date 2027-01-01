@@ -38,6 +38,7 @@ Sin web, sin exportar, sin hojas de cálculo. Los datos solo viajan por el canal
 - **Ventana de reparto** para el maestro despojador: tiradas en directo, empates, ganador a elección, restos (banco de hermandad, desencantar).
 - **Anuncios en banda** al empezar y al terminar cada objeto.
 - **Entrega**: intento de comercio, susurro preparado, lista de lo que falta entregar, un desencantador para la sesión.
+- **Maestro despojador automático**: en una banda que diriges, el método de botín pasa a Maestro despojador, tú. Al abrir el botín, todo va a tus bolsas, los verdes van al desencantador de la sesión y «Nadie» le da el objeto. Una casilla para cada cosa en la pestaña **Por entregar**.
 - **`!SR` por susurro** para los PUG (jugadores de fuera de la hermandad) y cualquiera sin el addon: no hace falta instalarlo.
 - **Historial completo**: todo queda escrito; correcciones y anulaciones con motivo, reversibles.
 - **Ajustes del GM**: valores y permisos rango por rango, reinicio completo.
@@ -72,7 +73,7 @@ Sin web, sin exportar, sin hojas de cálculo. Los datos solo viajan por el canal
 3. Elige el objeto y luego **Lanzar**: tu clic anuncia el objeto en el chat de banda, con los rangos y el tiempo.
 4. Las tiradas llegan en directo. Cuando se acaba el tiempo, **Validar** (o **Repetir empate**): tu clic anuncia al ganador.
 5. CorpSR intenta abrir un comercio con el ganador y pone el objeto en él. Si no, un susurro queda listo en un botón. La pestaña **Por entregar** recuerda a quién se le debe qué.
-6. ¿Nadie lo quiere? Banco de hermandad o desencantar.
+6. ¿Nadie lo quiere? Banco de hermandad o desencantar. Con un desencantador para la sesión, **Nadie** se lo da al momento.
 
 ![Ventana de reparto](https://raw.githubusercontent.com/Cerynna/CorpSR/main/docs/images/en/Attribution.png)
 

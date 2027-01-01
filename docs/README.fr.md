@@ -38,6 +38,7 @@ Pas de site, pas d'export, pas de tableur. Les données passent uniquement par l
 - **Fenêtre d'attribution** pour le maître du butin : jets en direct, égalités, gagnant au choix, restes (banque de guilde, désenchantement).
 - **Annonces en raid** au début et à la fin de chaque objet.
 - **Remise des objets** : échange tenté, MP prêt, liste de ce qui reste à donner, un désenchanteur pour la session.
+- **Maître du butin automatique** : en raid, quand tu le mènes, le mode de butin passe en Maître du butin, toi. Quand tu ouvres le butin, tout part dans tes sacs, les verts vont au désenchanteur de la session, et « Personne » lui donne l'objet. Une case pour chaque chose dans l'onglet **À remettre**.
 - **`!SR` en MP** pour les PU (pickups) et tous ceux qui n'ont pas l'addon : pas besoin de l'installer.
 - **Historique complet** : tout est inscrit ; corrections et annulations avec une raison, rattrapables.
 - **Réglages du GM** : valeurs et droits grade par grade, réinitialisation complète.
@@ -72,7 +73,7 @@ Pas de site, pas d'export, pas de tableur. Les données passent uniquement par l
 3. Choisis l'objet, puis **Lancer** : ton clic annonce l'objet dans le chat de raid, avec les fourchettes et le temps.
 4. Les jets arrivent en direct. À la fin du temps, **Valider** (ou **Relancer ex æquo**) : ton clic annonce le gagnant.
 5. CorpSR tente d'ouvrir un échange avec le gagnant et y pose l'objet. Sinon, un MP est prêt sur un bouton. L'onglet **À remettre** retient qui attend encore quoi.
-6. Personne n'en veut ? Banque de guilde ou désenchantement.
+6. Personne n'en veut ? Banque de guilde ou désenchantement. Avec un désenchanteur pour la session, **Personne** lui donne l'objet tout de suite.
 
 ![Fenêtre d'attribution](https://raw.githubusercontent.com/Cerynna/CorpSR/main/docs/images/fr/Attribution.png)
 

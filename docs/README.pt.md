@@ -38,6 +38,7 @@ Sem site, sem exportação, sem planilha. Os dados passam só pelo canal de addo
 - **Janela de distribuição** para o mestre saqueador: rolagens ao vivo, empates, vencedor à escolha, sobras (banco da guilda, desencantar).
 - **Anúncios na raide** no início e no fim de cada item.
 - **Entrega**: tentativa de troca, sussurro pronto, lista do que falta entregar, um desencantador para a sessão.
+- **Mestre saqueador automático**: numa raide que você lidera, o método de saque muda para Mestre Saqueador, você. Ao abrir o saque, tudo vai para as suas bolsas, os verdes vão para o desencantador da sessão e «Ninguém» entrega o item a ele. Uma caixa para cada coisa na aba **A entregar**.
 - **`!SR` por sussurro** para PUGs (jogadores de fora da guilda) e qualquer um sem o addon: não precisa instalá-lo.
 - **Histórico completo**: tudo fica registrado; correções e anulações com motivo, reversíveis.
 - **Ajustes do GM**: valores e direitos patente por patente, reinício completo.
@@ -72,7 +73,7 @@ Sem site, sem exportação, sem planilha. Os dados passam só pelo canal de addo
 3. Escolha o item e depois **Iniciar**: seu clique anuncia o item no chat da raide, com as faixas e o tempo.
 4. As rolagens chegam ao vivo. Quando o tempo acaba, **Validar** (ou **Rolar empate**): seu clique anuncia o vencedor.
 5. O CorpSR tenta abrir uma troca com o vencedor e coloca o item nela. Se não der, um sussurro fica pronto em um botão. A aba **A entregar** lembra quem ainda espera o quê.
-6. Ninguém quer? Banco da guilda ou desencantar.
+6. Ninguém quer? Banco da guilda ou desencantar. Com um desencantador para a sessão, **Ninguém** entrega o item a ele na hora.
 
 ![Janela de distribuição](https://raw.githubusercontent.com/Cerynna/CorpSR/main/docs/images/en/Attribution.png)
 

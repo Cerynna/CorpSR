@@ -244,6 +244,14 @@ function S.DoLeftover(choice)
     local ok, why = D.Leftover(choice)
     if not ok then return notice(nil, why) end
 end
+-- « Personne » : avec un desenchanteur (case « Personne → DE » de l onglet
+-- « A remettre », MasterLoot.lua), l objet lui va aussitot
+local function nobodyDE() return ns.MasterLoot and ns.MasterLoot.NobodyDE() end
+function S.DoNobody()
+    local de = nobodyDE()
+    D.NoTaker()
+    if de and D.leftover then S.DoLeftover("de") end
+end
 
 -- Annonces dans le chat de raid (demande du 16/10) : le jeu interdit a un
 -- addon d y ecrire seul. « Lancer », « Jet libre », « Valider »,
@@ -275,6 +283,8 @@ local function updateSecure(f)
     secure("validate", f.validate, win and not win.tie and #win.list > 0 and winText(cur.item, win.list, cur.names) or nil,
         function() S.DoValidate() end)
     secure("reroll", f.reroll, win and win.tie and tieText(cur.item, win.tie.list) or nil, function() S.DoReroll() end)
+    local de = cur and nobodyDE()
+    secure("nobody", f.nobody, de and D.CanNoTaker() and leftText(cur.item, "de") or nil, function() S.DoNobody() end)
     local l = D.leftover
     for i, choice in ipairs({ "bank", "de" }) do
         local text = l and leftText(l.item, choice) or nil
@@ -456,7 +466,7 @@ local function build(parent)
     local validate = UI.Button(f, L.AW_VALIDATE, 90, function() S.DoValidate() end)
     validate:SetPoint("LEFT", reroll, "RIGHT", 4, 0)
     f.validate = validate
-    local nobody = UI.Button(f, L.AW_NOBODY, 100, function() D.NoTaker() end)
+    local nobody = UI.Button(f, L.AW_NOBODY, 100, function() S.DoNobody() end)
     nobody:SetPoint("LEFT", validate, "RIGHT", 4, 0)
     nobody.tip = { L.AW_NOBODY, { L.AW_NOBODY_TIP } }
     f.nobody = nobody
@@ -560,6 +570,8 @@ local function refresh(f)
     f.validate:SetShown(cur ~= nil)
     f.validate:SetActive(win ~= nil and win.tie == nil and #win.list > 0)
     f.nobody:SetShown(cur ~= nil)
+    local de = cur and nobodyDE()
+    f.nobody.tip = { L.AW_NOBODY, { de and L.AW_NOBODY_DE_TIP:format(de.name) or L.AW_NOBODY_TIP } }
     f.cancel:SetShown(cur ~= nil)
     for _, b in ipairs(f.left) do b:SetShown(D.leftover ~= nil) end
 
