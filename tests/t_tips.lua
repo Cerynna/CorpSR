@@ -116,9 +116,9 @@ Test("fenetre du raideur : la grande icone montre l objet", function()
 end)
 
 -- 01/01 : dans la liste des jets, l infobulle d un candidat liste les objets
--- qu il a deja recus
+-- qu il a recus pendant cette session (pas ceux des sessions d avant)
 
-Test("candidat : ses objets deja recus, sans annules, banque ni desenchantement", function()
+Test("candidat : ses objets de la session, sans ceux d avant, annules, banque ni desenchantement", function()
     local FS, ns = demoGame()
     local D, AW = ns.Distrib, ns.AwardWindow
     local said = {}
@@ -131,15 +131,21 @@ Test("candidat : ses objets deja recus, sans annules, banque ni desenchantement"
         end
         return false
     end
+    local p
+    for _, m in ipairs(ns.Raid.Members().list) do
+        if not p and m.key ~= ns.Me() then p = m.key end
+    end
+    Ok(p, "un joueur du raid")
+    -- une session d avant, ou il a gagne un objet
+    ns.SessionActions.Open()
+    local old = D.LiveSession()
+    Ok(ns.Write("award", { s = old.id, i = 17000, p = p, c = "ms", r = 50 }), "gain d avant")
+    Eq(#ns.Loots(p, old.id), 1, "compte dans sa session")
+    ns.SessionActions.Close(old)
     ns.SessionActions.Open()
     local s = D.LiveSession()
+    Ok(s and s.id ~= old.id, "nouvelle session")
     Ok(D.Start(17076, 1), "objet lance")
-    -- un joueur du raid sans aucun gain
-    local p
-    for _, m in ipairs(D.cur.group.list) do
-        if not p and m.key ~= ns.Me() and #ns.Loots(m.key) == 0 then p = m.key end
-    end
-    Ok(p, "un joueur sans gain")
     Ok(D.Manual(p, "ms", 42), "son jet")
     AW.Show()
     FS.Layout()
@@ -151,7 +157,8 @@ Test("candidat : ses objets deja recus, sans annules, banque ni desenchantement"
     end
     local text = hover()
     Eq(said[1], D.NameOf(p), "titre : le joueur")
-    Ok(has("Aucun objet reçu"), "rien recu : " .. text)
+    Ok(has("Aucun objet reçu pendant cette session"), "rien cette session : " .. text)
+    Ok(not has(ns.ItemText(17000)), "pas le gain d avant : " .. text)
     local function award(item, cat, who) return ns.Write("award", { s = s.id, i = item, p = who or p, c = cat, r = 50 }) end
     Ok(award(17001, "ms"), "ecriture ms")
     Ok(award(17002, "mog"), "ecriture mog")
@@ -161,11 +168,11 @@ Test("candidat : ses objets deja recus, sans annules, banque ni desenchantement"
     Ok(wrong, "ecriture os")
     Ok(ns.Write("undo", { ref = ns.Journal.Id(wrong), y = "erreur" }), "annulation")
     text = hover()
-    Ok(has("Objets déjà reçus : 2"), "compte : " .. text)
+    Ok(has("Objets reçus pendant cette session : 2"), "compte : " .. text)
     Ok(has(ns.ItemText(17001)) and has(ns.ItemText(17002)), "les deux objets : " .. text)
-    Ok(has(ns.CatLabel("mog")) and has(ns.Day(ns.Now())), "categorie et date : " .. text)
-    Ok(not has(ns.ItemText(17003)) and not has(ns.ItemText(17004)) and not has(ns.ItemText(17005)), "rien d autre : " .. text)
-    Eq(ns.Loots(p)[1].i, 17002, "le plus recent d abord")
+    Ok(has(ns.CatLabel("mog")), "categorie : " .. text)
+    Ok(not has(ns.ItemText(17000)) and not has(ns.ItemText(17003)) and not has(ns.ItemText(17004)) and not has(ns.ItemText(17005)), "rien d autre : " .. text)
+    Eq(ns.Loots(p, s.id)[1].i, 17002, "le plus recent d abord")
     -- longue liste : huit objets, et le compte du reste
     for x = 1, 9 do award(17100 + x, "ms") end
     text = hover()

@@ -98,10 +98,11 @@ local COLS = {
     { "total", 50, "RIGHT" }, { "st", 96, "RIGHT" },
 }
 
--- objets deja recus par un candidat, pour son infobulle (les plus recents)
+-- objets recus par un candidat pendant la session de l attribution, pour
+-- son infobulle (demande du 01/01 : cette session seulement)
 local MAX_LOOTS = 8
 local function lootLines(lines, p)
-    local list = ns.Loots(p)
+    local list = ns.Loots(p, D.cur and D.cur.sid)
     if #list == 0 then
         lines[#lines + 1] = { L.TIP_LOOTS_NONE, 0.6, 0.6, 0.6 }
         return
@@ -109,7 +110,7 @@ local function lootLines(lines, p)
     lines[#lines + 1] = { L.TIP_LOOTS:format(#list), 1, 0.82, 0.25 }
     for x = 1, math.min(#list, MAX_LOOTS) do
         local a = list[x]
-        lines[#lines + 1] = L.TIP_LOOTS_LINE:format(ns.ItemText(a.i), ns.CatLabel(a.c), ns.Day(a.t))
+        lines[#lines + 1] = L.TIP_LOOTS_LINE:format(ns.ItemText(a.i), ns.CatLabel(a.c))
     end
     if #list > MAX_LOOTS then lines[#lines + 1] = { L.TIP_LOOTS_MORE:format(#list - MAX_LOOTS), 0.6, 0.6, 0.6 } end
 end

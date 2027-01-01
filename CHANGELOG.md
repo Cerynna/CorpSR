@@ -4,6 +4,16 @@ Each version has its notes in English, then in French. The release action publis
 
 Chaque version a ses notes en anglais, puis en français. L'action de publication reprend la section de la version du tag sur GitHub et sur Wago.
 
+## 0.4.36
+
+**English**
+
+- Loot window: the tooltip of a player in the roll list now shows only the items they received during the current session, not their whole history. The date is gone, since it is always the same session.
+
+**Français**
+
+- Fenêtre d'attribution : l'infobulle d'un joueur dans la liste des jets ne montre plus que les objets reçus pendant la session en cours, et non tout son historique. La date disparaît, puisque c'est toujours la même session.
+
 ## 0.4.35
 
 **English**

@@ -217,7 +217,6 @@ function ns.Date(t)
     if type(t) ~= "number" then return "" end
     return date("%d/%m %H:%M", t)
 end
-function ns.Day(t) return type(t) == "number" and date("%d/%m", t) or "" end
 
 ------------------------------------------------------------------------------
 -- Raids et objets
@@ -292,14 +291,15 @@ function ns.ItemText(id)
     return name
 end
 
---- Objets deja recus par un joueur, les plus recents d abord (attributions
--- du journal ; ni les annulees, ni la banque, ni le desenchantement).
-function ns.Loots(p)
+--- Objets recus par un joueur pendant une session, les plus recents d abord
+-- (attributions du journal ; ni les annulees, ni la banque, ni le
+-- desenchantement).
+function ns.Loots(p, sid)
     local out = {}
     local list = p and ns.Store() and ns.State().awards or {}
     for x = #list, 1, -1 do
         local a = list[x]
-        if a.p == p and R.PRIO[a.c] then out[#out + 1] = a end
+        if a.p == p and a.s == sid and R.PRIO[a.c] then out[#out + 1] = a end
     end
     return out
 end
