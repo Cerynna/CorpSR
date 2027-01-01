@@ -30,7 +30,7 @@ There is no website, no export, no spreadsheet. The data travels only through th
 
 ## Features
 
-- **Weekly SRs**: 2 per week (GM setting), on any item from any raid. Double SR allowed.
+- **SRs per session**: when creating a session, the officer sets how many SRs each player gets, or none at all. Several sessions can be open at once, each with its own SRs and its own lock. Any item from any raid, double SR allowed.
 - **Dungeon Journal** (optional addon): the raids' loot is added boss by boss as soon as an officer who has it logs in, and everyone sees it. **My SR** lists the bosses under each raid.
 - **Points**: you lose an item you reserved → +10 points on it. Your SR roll = roll + points.
 - **Clear priority**: SR > +1 > +1 looted > +2 > Transmog, read from the roll range.
@@ -62,13 +62,13 @@ There is no website, no export, no spreadsheet. The data travels only through th
 - **+1 looted**: from your first +1 win of the week (or of the session, GM setting). SR, +2 and transmog wins don't count.
 - **Only your first valid roll counts.** If N copies drop, the N best win.
 - **Pickups** (players outside the guild) follow exactly the same rules as guild members: SRs (by whispering `!SR`), points, every roll type.
-- All values (points, number of SRs, double SR, roll ranges) are GM settings.
+- All values (points, default number of SRs, double SR, roll ranges) are GM settings.
 
 ## A raid session
 
 **Officers**
 
-1. **Session** tab → **New session**.
+1. **Session** tab → **New session**: give it a name and choose the number of SRs per player (or “without SR”). You can prepare it days ahead, and prepare several.
 2. The master looter loots the boss: the **loot window** opens by itself. You can also Alt + left click an item in your bags.
 3. Pick the item, then **Start**: your click announces the item in raid chat, with the ranges and the time.
 4. Rolls come in live. When time is up, **Validate** (or **Reroll ties**): your click announces the winner.
@@ -79,7 +79,7 @@ There is no website, no export, no spreadsheet. The data travels only through th
 
 **Raiders**
 
-- **My SR** tab: click an item to reserve it, click it again for a double SR, right click to remove one. SRs lock when the first item of the week is rolled (or when an officer locks them).
+- **My SR** tab: choose the session at the top, then click an item to reserve it, click it again for a double SR, right click to remove one. A session's SRs lock when its first item is rolled (or when an officer locks them); the other sessions stay open.
 - When an item drops, your **roll window** shows what you can roll. One click rolls the right range for you.
 
 <p align="center">
@@ -87,7 +87,7 @@ There is no website, no export, no spreadsheet. The data travels only through th
 </p>
 
 - **Points** tab: everyone's points, item by item. **History** tab: everything that happened, by whom and when.
-- Pickup, or no addon? Whisper an officer `!SR [item] [item]` (item links, glued or not, or item numbers). `!SR` alone gives you back your SRs of the week.
+- Pickup, or no addon? Whisper an officer `!SR [item] [item]` (item links, glued or not, or item numbers). `!SR` alone gives you back your SRs. If several sessions are open, add the number: `!SR1 [item]`, `!SR2 [item]`.
 
 ## Rights by rank
 

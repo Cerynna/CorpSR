@@ -4,6 +4,30 @@ Each version has its notes in English, then in French. The release action publis
 
 Chaque version a ses notes en anglais, puis en français. L'action de publication reprend la section de la version du tag sur GitHub et sur Wago.
 
+## 0.4.37
+
+**English**
+
+- **SRs are now placed session by session.** When you create a session, you give it a name (optional) and choose the number of SRs per player, from 1 to 10, or “without SR”. The GM setting is now the number offered by default.
+- **Several sessions can be open at the same time.** You can prepare them days ahead. Locking one only freezes its own SRs: the other sessions stay open, this week included.
+- **My SR**: choose the session at the top, then place your SRs for it. Locked sessions are marked and can still be viewed.
+- A session “without SR” has no SR roll, no points and nothing to lock.
+- Loot window: with several open sessions, a list at the top left says which one the loot goes to.
+- `!SR` by whisper: with several open sessions, `!SR1 [item]`, `!SR2 [item]`… choose the session, and `!SR` without a number answers with the list.
+- Unchanged: an item won uses up your SR on it for the week, and points are kept from one session to the next.
+- **Everyone should update.** A member still on an older version keeps placing SRs “for the week”: they count in each session where that member placed nothing, within its limit. Old versions don't understand the SRs placed per session.
+
+**Français**
+
+- **Les SR se posent maintenant session par session.** À la création d'une session, tu lui donnes un nom (facultatif) et tu choisis le nombre de SR par joueur, de 1 à 10, ou « sans SR ». Le réglage du GM devient le nombre proposé par défaut.
+- **Plusieurs sessions peuvent être ouvertes en même temps.** Tu peux les préparer des jours à l'avance. En verrouiller une ne fige que ses SR : les autres restent ouvertes, même dans la même semaine.
+- **Mes SR** : choisis la session en haut, puis pose tes SR pour elle. Les sessions verrouillées sont marquées et se consultent encore.
+- Une session « sans SR » n'a ni jet SR, ni points, ni rien à verrouiller.
+- Fenêtre d'attribution : avec plusieurs sessions ouvertes, une liste en haut à gauche dit dans laquelle va le butin.
+- `!SR` en MP : avec plusieurs sessions ouvertes, `!SR1 [objet]`, `!SR2 [objet]`… choisissent la session, et `!SR` sans numéro répond avec la liste.
+- Inchangé : un objet gagné consomme ton SR dessus pour la semaine, et les points se gardent d'une session à l'autre.
+- **Tout le monde doit mettre à jour.** Un membre resté sur une ancienne version pose encore des SR « de la semaine » : ils valent dans chaque session où il n'a rien posé, dans sa limite. Les anciennes versions ne comprennent pas les SR posés par session.
+
 ## 0.4.36
 
 **English**

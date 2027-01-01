@@ -19,14 +19,18 @@
         raid   r, nm, inst, add, del, drop
                                       groupe d objets r (un raid, appris en tombant) :
                                       ajouter est ouvert a tous, retirer demande le droit
-        sr     i, (p)                 SR de l AUTEUR pour la semaine w (i = itemIDs,
+        sr     s, i, (p)              SR de l AUTEUR dans la session s (i = itemIDs,
                                       n importe lesquels, n importe quel raid) ;
+                                      sans s (avant 0.4.37) : pour la semaine w ;
                                       p : SR d un autre joueur (sans CorpSR, par
                                       « !SR » en MP), inscrit par un membre qui a
                                       le droit « session »
-        open   (r)                    ouvre une soiree (plusieurs raids possibles) ;
-                                      son id = celui de l ecriture
-        lock   s, pr                  verrouille les SR de la semaine
+        open   (r), sr, (nm)          ouvre une soiree (plusieurs raids possibles) ;
+                                      son id = celui de l ecriture ; sr = nombre de
+                                      SR par joueur, 0 = sans SR (sans sr, avant
+                                      0.4.37 : les SR de la semaine) ; nm = son nom
+        lock   s, pr                  verrouille les SR de la session (avant 0.4.37 :
+                                      ceux de toute la semaine)
         pres   s, p, on               presence (information seulement)
         close  s                      ferme la soiree
         reopen s                      rouvre une soiree fermee
@@ -56,9 +60,13 @@
          retablit l ecriture) ; les reglages ne s annulent pas, le GM en
          publie de nouveaux ;
       3. effets, dans l ordre : SR, soirees, attributions (credits au drop)...
-    Regles du 16/10/2026 : 2 SR par semaine au total, sur n importe quels
-    objets ; on gagne les points d un SR quand l objet tombe et qu on est
-    dans le raid ; le gagnant par SR repasse a 0 sur l objet.
+    Regles du 16/10/2026 : des SR sur n importe quels objets ; on gagne les
+    points d un SR quand l objet tombe et qu on est dans le raid ; le
+    gagnant par SR repasse a 0 sur l objet.
+    Regles du 02/01/2027 : les SR se posent session par session. Chaque
+    session dit a sa creation combien de SR chacun y pose (0 : sans SR,
+    donc ni jet SR ni points), et son verrou ne fige que les siens :
+    plusieurs sessions peuvent etre ouvertes dans la semaine.
     Une ecriture refusee reste dans le journal, avec sa raison.
 ----------------------------------------------------------------------------]]
 
@@ -152,9 +160,12 @@ local FORM = {
     end,
     sr = function(e)
         return (e.r == nil or isStr(e.r, 32)) and (e.p == nil or isKey(e.p)) and isList(e.i, 10, isItem)
-            and (e.pn == nil or isStr(e.pn, 48))
+            and (e.pn == nil or isStr(e.pn, 48)) and (e.s == nil or isKey(e.s))
     end,
-    open = function(e) return e.r == nil or isStr(e.r, 32) end,
+    open = function(e)
+        return (e.r == nil or isStr(e.r, 32)) and (e.sr == nil or isInt(e.sr, 0, 10))
+            and (e.nm == nil or isStr(e.nm, 40))
+    end,
     lock = function(e) return isKey(e.s) and isList(e.pr, 80, isKey) end,
     pres = function(e) return isKey(e.s) and isKey(e.p) and type(e.on) == "boolean" end,
     close = function(e) return isKey(e.s) end,
@@ -319,19 +330,46 @@ local function setPts(st, p, i, v)
     if v == 0 then t[i] = nil else t[i] = v end
 end
 
--- SR d un joueur pour une semaine (liste d itemIDs) ou nil
+-- SR d un joueur pour une semaine (liste d itemIDs) ou nil : ceux des
+-- ecritures sans session (avant 0.4.37)
 local function srOf(st, w, p)
     local t = st.sr[w]
     return t and t[p]
 end
 
--- nombre de SR d un joueur sur un objet, une semaine donnee
-local function srCount(st, w, p, item)
+local function count(list, item)
     local n = 0
-    for _, i in ipairs(srOf(st, w, p) or {}) do
+    for _, i in ipairs(list or {}) do
         if i == item then n = n + 1 end
     end
     return n
+end
+
+-- semaine d une session : celle ou elle s est jouee (verrou ou premiere
+-- attribution) ; prevue d avance et pas commencee : now, la semaine en cours
+local function weekOf(s, now)
+    if s.nsr and not s.started and now then return now end
+    return s.w
+end
+
+-- SR poses pour la semaine par un membre pas encore en 0.4.37 : ils valent
+-- dans chaque session ou il n a rien pose (les premiers, s il en a trop)
+local function weekSR(st, s, p, w)
+    if s.nsr == 0 or st.locks[w] then return nil end
+    local list = srOf(st, w, p)
+    if not list then return nil end
+    local out = {}
+    for x = 1, math.min(#list, s.nsr) do out[x] = list[x] end
+    return out
+end
+
+-- SR d un joueur dans une session (liste d itemIDs, vide s il les a tous
+-- retires) ou nil ; une ancienne session (sans nsr) a ceux de sa semaine
+local function sessionSR(st, s, p, now)
+    if not s.nsr then return srOf(st, s.w, p) end
+    if s.srs[p] then return s.srs[p] end
+    if s.locked then return nil end
+    return weekSR(st, s, p, weekOf(s, now))
 end
 
 -- l objet a-t-il deja ete gagne par ce joueur cette semaine ? (regle du
@@ -342,10 +380,11 @@ local function srWon(st, w, p, item)
     return (t and t[item]) == true
 end
 
--- SR encore valables sur l objet : ceux de la semaine, sauf s il est gagne
-local function srLive(st, w, p, item)
-    if srWon(st, w, p, item) then return 0 end
-    return srCount(st, w, p, item)
+-- SR encore valables sur l objet : ceux de la session, sauf s il est deja
+-- gagne cette semaine
+local function srLive(st, s, p, item, now)
+    if srWon(st, weekOf(s, now), p, item) then return 0 end
+    return count(sessionSR(st, s, p, now), item)
 end
 
 local function uniqueSorted(list)
@@ -407,11 +446,19 @@ function APPLY.raid(st, e)
     return true
 end
 
--- SR : 2 par semaine au total (reglage), sur n importe quels objets ; le
--- raid d une ancienne ecriture (champ r) ne compte plus
+-- SR d une session : autant que la session en permet, sur n importe quels
+-- objets. Sans session (avant 0.4.37) : pour toute la semaine ; le raid
+-- d une ancienne ecriture (champ r) ne compte plus
 function APPLY.sr(st, e, cfg)
-    if st.locks[e.w] then return false, "locked" end
-    if #e.i > cfg.nsr then return false, "nsr" end
+    local s
+    if e.s then
+        s = st.sessions[e.s]
+        if not s or not s.nsr then return false, "session" end
+        if s.closed then return false, "closed" end
+        if s.nsr == 0 then return false, "nosr" end
+    end
+    if (s and s.locked) or (not s and st.locks[e.w]) then return false, "locked" end
+    if #e.i > (s and s.nsr or cfg.nsr) then return false, "nsr" end
     if not cfg.dbl then
         local seen = {}
         for _, i in ipairs(e.i) do
@@ -419,18 +466,23 @@ function APPLY.sr(st, e, cfg)
             seen[i] = true
         end
     end
-    local t = st.sr[e.w]
-    if not t then
-        t = {}
-        st.sr[e.w] = t
+    if s then
+        s.srs[e.p or e.a] = copy(e.i)   -- vide : il n en veut plus ici
+    else
+        local t = st.sr[e.w]
+        if not t then
+            t = {}
+            st.sr[e.w] = t
+        end
+        t[e.p or e.a] = (#e.i > 0) and copy(e.i) or nil
     end
-    t[e.p or e.a] = (#e.i > 0) and copy(e.i) or nil
     if e.p and e.pn then st.names[e.p] = e.pn end
     return true
 end
 
 function APPLY.open(st, e, cfg, rec, id) -- luacheck: ignore cfg rec
-    st.sessions[id] = { id = id, r = e.r, w = e.w, t = e.t, by = e.a, present = {} }
+    st.sessions[id] = { id = id, r = e.r, w = e.w, t = e.t, by = e.a, present = {},
+        nm = e.nm, nsr = e.sr, srs = e.sr and {} or nil }
     st.order[#st.order + 1] = id
     return true
 end
@@ -442,13 +494,28 @@ local function liveSession(st, sid)
     return s
 end
 
--- verrouillage : fige les SR de la semaine (le premier de la semaine compte)
+-- la session commence (verrou ou premiere attribution) : prevue d avance,
+-- elle compte pour la semaine ou elle se joue
+local function start(s, e)
+    if s.started then return end
+    s.started = e.t
+    if s.nsr then s.w = e.w end
+end
+
+-- verrouillage : fige les SR de la session (ancienne session : ceux de
+-- toute la semaine, le premier verrou de la semaine compte)
 function APPLY.lock(st, e)
     local s, why = liveSession(st, e.s)
     if not s then return false, why end
     if s.locked then return false, "already" end
+    start(s, e)
+    if s.nsr then
+        -- ceux poses pour la semaine par un membre pas a jour sont figes aussi
+        for p in pairs(st.sr[s.w] or {}) do s.srs[p] = s.srs[p] or weekSR(st, s, p, s.w) end
+    elseif not st.locks[s.w] then
+        st.locks[s.w] = e.t
+    end
     s.locked = e.t
-    if not st.locks[s.w] then st.locks[s.w] = e.t end
     for _, p in ipairs(e.pr) do s.present[p] = true end
     return true
 end
@@ -496,6 +563,7 @@ end
 function APPLY.award(st, e, cfg, rec, id)
     local s, why = liveSession(st, e.s)
     if not s then return false, why end
+    start(s, e)
     rec.fx = {}
     for k, n in pairs(e.nms or {}) do st.names[k] = n end
     local drop = e.dr or id
@@ -516,7 +584,7 @@ function APPLY.award(st, e, cfg, rec, id)
     if not d.credited then
         d.credited = true
         for _, p in ipairs(uniqueSorted(e.cr)) do
-            local n = (not d.won[p]) and srLive(st, s.w, p, e.i) or 0
+            local n = (not d.won[p]) and srLive(st, s, p, e.i) or 0
             if n > 0 then
                 local v = n * cfg.pts
                 setPts(st, p, e.i, getPts(st, p, e.i) + v)
@@ -572,8 +640,8 @@ local function newState()
         cfg = R.Settings(nil),
         raids = {}, raidOrder = {},
         sessions = {}, order = {},
-        sr = {},        -- [semaine][joueur] = { itemID, itemID }
-        locks = {},     -- [semaine] = heure du premier verrouillage
+        sr = {},        -- [semaine][joueur] = { itemID, itemID } (sans session, avant 0.4.37)
+        locks = {},     -- [semaine] = heure du premier verrouillage (idem)
         drops = {},     -- [identifiant du drop] = { won, got, credited } : gagnants, points donnes
         pts = {},       -- [joueur][itemID] = points (en cours et en reserve)
         looted = {},    -- [joueur] = { s = { [session] = true }, w = { [semaine] = true } }
@@ -690,26 +758,48 @@ end
 
 J.Points = getPts
 
---- SR d un joueur pour une semaine (liste d itemIDs) ou nil.
-function J.SR(st, w, p) return srOf(st, w, p) end
+-- Dans ce qui suit, s est une session (st.sessions[id]) et now la semaine en
+-- cours : elle ne sert que pour une session prevue d avance, pas commencee.
 
---- Nombre de SR encore valables d un joueur sur un objet, une semaine
--- donnee : 0 s il l a deja gagne cette semaine (ses SR sont consommes).
-function J.SRCount(st, w, p, item) return srLive(st, w, p, item) end
+--- SR d un joueur dans une session (liste d itemIDs) ou nil.
+function J.SR(st, s, p, now)
+    local list = sessionSR(st, s, p, now)
+    return list and #list > 0 and list or nil
+end
 
---- Le joueur a-t-il deja gagne l objet cette semaine ?
-function J.SRWon(st, w, p, item) return srWon(st, w, p, item) end
+--- SR de tout le monde dans une session : [joueur] = { itemIDs }.
+function J.SRs(st, s, now)
+    local out = {}
+    for p in pairs(s.srs or {}) do out[p] = J.SR(st, s, p, now) end
+    if not (s.nsr and s.locked) then
+        for p in pairs(st.sr[weekOf(s, now)] or {}) do out[p] = J.SR(st, s, p, now) end
+    end
+    return out
+end
 
---- Heure du verrouillage des SR d une semaine, ou nil.
-function J.Locked(st, w) return st.locks[w] end
+--- Nombre de SR encore valables d un joueur sur un objet, dans une session :
+-- 0 s il l a deja gagne cette semaine (ses SR sont consommes).
+function J.SRCount(st, s, p, item, now) return srLive(st, s, p, item, now) end
+
+--- Le joueur a-t-il deja gagne l objet, la semaine de cette session ?
+function J.SRWon(st, s, p, item, now) return srWon(st, weekOf(s, now), p, item) end
+
+--- Heure du verrouillage des SR d une session, ou nil.
+function J.Locked(st, s)
+    if s.nsr then return s.locked end
+    return st.locks[s.w]
+end
+
+--- Nombre de SR par joueur dans une session (0 : sans SR).
+function J.MaxSR(st, s) return s.nsr or st.cfg.nsr end
 
 --- Le joueur a-t-il deja loot (+1 DL) ? Portee selon les reglages : la
 -- soiree, ou toute la semaine, tous raids confondus (choix du 15/10/2026).
-function J.Looted(st, p, s)
+function J.Looted(st, p, s, now)
     local l = st.looted[p]
     if not (l and s) then return false end
     if st.cfg.dl == "session" then return l.s[s.id] == true end
-    return l.w[s.w] == true
+    return l.w[weekOf(s, now)] == true
 end
 
 --- Ce que l attribution d un objet doit savoir d un joueur, dans une session.
@@ -717,13 +807,13 @@ end
 -- objet deja gagne cette semaine), pts, looted }. Le jet se fait avec les
 -- points d avant : ceux du drop ne viennent qu apres, a ceux qui ne l ont
 -- pas eu (16/10). guild et present viennent du jeu.
-function J.Info(st, sid, p, item)
+function J.Info(st, sid, p, item, now)
     local s = st.sessions[sid]
-    local info = { sr = 0, pts = getPts(st, p, item), looted = J.Looted(st, p, s) }
+    local info = { sr = 0, pts = getPts(st, p, item), looted = J.Looted(st, p, s, now) }
     if s then
-        info.sr = srLive(st, s.w, p, item)
+        info.sr = srLive(st, s, p, item, now)
         -- SR pose mais objet deja gagne : le jet SR est refuse
-        info.srwon = srCount(st, s.w, p, item) > 0 and srWon(st, s.w, p, item) or nil
+        info.srwon = count(sessionSR(st, s, p, now), item) > 0 and J.SRWon(st, s, p, item, now) or nil
     end
     return info
 end

@@ -17,7 +17,7 @@
 ----------------------------------------------------------------------------]]
 
 local _, ns = ...
-local D = ns.Distrib
+local D, J = ns.Distrib, ns.Journal
 
 local A = {}
 ns.Auto = A
@@ -80,12 +80,11 @@ local function now() return GetTime and GetTime() or 0 end
 ------------------------------------------------------------------------------
 
 --- Objets du butin pas encore attribues pendant la soiree : epiques (ou
--- mieux), ou deja connus de la guilde, ou reserves cette semaine.
+-- mieux), ou deja connus de la guilde, ou reserves dans la session.
 -- any : meme sans soiree ouverte (le butin vaut-il la fenetre ?).
 function A.Queue(any)
     local s = D.LiveSession()
     if not s and not any then return {} end
-    s = s or { id = false, w = ns.Week() }
     local st = ns.State()
     local known = {}
     for _, r in pairs(st.raids) do
@@ -93,12 +92,15 @@ function A.Queue(any)
             for i in pairs(r.items) do known[i] = true end
         end
     end
-    for _, items in pairs(st.sr[s.w] or {}) do
-        for _, i in ipairs(items) do known[i] = true end
+    -- reserves dans la session (pas encore choisie : dans celles ouvertes)
+    for _, x in ipairs(s and { s } or D.OpenSessions()) do
+        for _, items in pairs(J.SRs(st, x, ns.Week())) do
+            for _, i in ipairs(items) do known[i] = true end
+        end
     end
     local given = {}
     for _, a in ipairs(st.awards) do
-        if a.s == s.id then given[a.i] = (given[a.i] or 0) + 1 end
+        if s and a.s == s.id then given[a.i] = (given[a.i] or 0) + 1 end
     end
     local out = {}
     for _, id in ipairs(ns.Raid.Loot()) do

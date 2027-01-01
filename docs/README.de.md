@@ -30,7 +30,7 @@ Keine Website, kein Export, keine Tabelle. Die Daten laufen nur über den Addon-
 
 ## Funktionen
 
-- **SR der Woche**: 2 pro Woche (Einstellung des GM), auf jeden Gegenstand aus jedem Schlachtzug. Doppelter SR erlaubt.
+- **SR pro Sitzung**: Beim Erstellen einer Sitzung legt der Offizier fest, wie viele SR jeder hat, oder gar keine. Mehrere Sitzungen können gleichzeitig offen sein, jede mit eigenen SR und eigener Sperre. Jeder Gegenstand aus jedem Schlachtzug, doppelter SR erlaubt.
 - **Dungeon Journal** (optionales Addon): Die Beute der Schlachtzüge wird Boss für Boss hinzugefügt, sobald sich ein Offizier mit dem Addon einloggt, und alle sehen sie. **Meine SR** listet die Bosse unter jedem Schlachtzug.
 - **Punkte**: Du verlierst einen reservierten Gegenstand → +10 Punkte darauf. Dein SR-Wurf = Wurf + Punkte.
 - **Klare Priorität**: SR > +1 > +1 hat Beute > +2 > Transmog, abgelesen am Würfelbereich.
@@ -62,13 +62,13 @@ Keine Website, kein Export, keine Tabelle. Die Daten laufen nur über den Addon-
 - **+1 hat Beute**: ab deinem ersten +1-Gewinn der Woche (oder der Sitzung, Einstellung des GM). Gewinne per SR, +2 oder Transmog zählen nicht.
 - **Nur dein erster gültiger Wurf zählt.** Fallen N Exemplare, gewinnen die N Besten.
 - **Randoms** (Spieler außerhalb der Gilde) haben genau dieselben Regeln wie die Gilde: SR (per `!SR`-Flüstern), Punkte, alle Wurfarten.
-- Alle Werte (Punkte, Anzahl SR, doppelter SR, Würfelbereiche) sind Einstellungen des GM.
+- Alle Werte (Punkte, Standardanzahl SR, doppelter SR, Würfelbereiche) sind Einstellungen des GM.
 
 ## Eine Schlachtzugssitzung
 
 **Offiziere**
 
-1. Reiter **Sitzung** → **Neue Sitzung**.
+1. Reiter **Sitzung** → **Neue Sitzung**: Gib ihr einen Namen und wähle die Anzahl SR pro Spieler (oder „ohne SR“). Du kannst sie Tage vorher anlegen, auch mehrere.
 2. Der Plündermeister öffnet die Beute des Bosses: Das **Vergabe-Fenster** öffnet sich von selbst. Du kannst auch Alt + Linksklick auf einen Gegenstand in deinen Taschen machen.
 3. Wähle den Gegenstand, dann **Starten**: Dein Klick sagt den Gegenstand im Schlachtzugschat an, mit Würfelbereichen und Zeit.
 4. Die Würfe kommen live an. Wenn die Zeit um ist, **Bestätigen** (oder **Gleichstand neu**): Dein Klick sagt den Gewinner an.
@@ -79,7 +79,7 @@ Keine Website, kein Export, keine Tabelle. Die Daten laufen nur über den Addon-
 
 **Schlachtzügler**
 
-- Reiter **Meine SR**: Klicke auf einen Gegenstand, um ihn zu reservieren, noch einmal für einen doppelten SR, Rechtsklick, um einen zu entfernen. Die SR werden beim ersten Gegenstand der Woche gesperrt (oder wenn ein Offizier sie sperrt).
+- Reiter **Meine SR**: Wähle oben die Sitzung, klicke dann auf einen Gegenstand, um ihn zu reservieren, noch einmal für einen doppelten SR, Rechtsklick, um einen zu entfernen. Die SR einer Sitzung werden bei ihrem ersten Gegenstand gesperrt (oder wenn ein Offizier sie sperrt); die anderen Sitzungen bleiben offen.
 - Fällt ein Gegenstand, zeigt dein **Wurffenster**, was du würfeln kannst. Ein Klick würfelt den richtigen Bereich für dich.
 
 <p align="center">
@@ -87,7 +87,7 @@ Keine Website, kein Export, keine Tabelle. Die Daten laufen nur über den Addon-
 </p>
 
 - Reiter **Punkte**: die Punkte aller, Gegenstand für Gegenstand. Reiter **Verlauf**: alles, was passiert ist, von wem und wann.
-- Random oder kein Addon? Flüstere einem Offizier `!SR [Gegenstand] [Gegenstand]` (Gegenstandslinks, zusammen oder getrennt, oder Gegenstandsnummern). `!SR` allein nennt dir deine SR der Woche.
+- Random oder kein Addon? Flüstere einem Offizier `!SR [Gegenstand] [Gegenstand]` (Gegenstandslinks, zusammen oder getrennt, oder Gegenstandsnummern). `!SR` allein nennt dir deine SR. Sind mehrere Sitzungen offen, füge die Nummer hinzu: `!SR1 [Gegenstand]`, `!SR2 [Gegenstand]`.
 
 ## Rechte nach Rang
 

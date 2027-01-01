@@ -30,7 +30,7 @@ Niente sito, niente esportazioni, niente fogli di calcolo. I dati passano solo d
 
 ## Funzioni
 
-- **SR della settimana**: 2 a settimana (impostazione del GM), su qualsiasi oggetto di qualsiasi incursione. Doppio SR consentito.
+- **SR per sessione**: alla creazione di una sessione, l'ufficiale decide quanti SR ha ciascuno, o nessuno. Più sessioni possono essere aperte insieme, ognuna con i suoi SR e il suo blocco. Qualsiasi oggetto di qualsiasi incursione, doppio SR consentito.
 - **Dungeon Journal** (addon facoltativo): il bottino delle incursioni si aggiunge boss per boss appena si connette un ufficiale che lo ha, e tutti lo vedono. **Miei SR** elenca i boss sotto ogni incursione.
 - **Punti**: perdi un oggetto che avevi prenotato → +10 punti su di esso. Il tuo tiro SR = tiro + punti.
 - **Priorità chiara**: SR > +1 > +1 già bottino > +2 > Trasmog, letta dall'intervallo del tiro.
@@ -62,13 +62,13 @@ Niente sito, niente esportazioni, niente fogli di calcolo. I dati passano solo d
 - **+1 già bottino**: dalla tua prima vittoria in +1 della settimana (o della sessione, impostazione del GM). Le vittorie in SR, +2 o trasmog non contano.
 - **Conta solo il tuo primo tiro valido.** Se cadono N copie, vincono i N migliori.
 - **I PUG** (giocatori fuori dalla gilda) seguono esattamente le stesse regole della gilda: SR (sussurrando `!SR`), punti e tutti i tipi di tiro.
-- Tutti i valori (punti, numero di SR, doppio SR, intervalli di tiro) sono impostazioni del GM.
+- Tutti i valori (punti, numero di SR predefinito, doppio SR, intervalli di tiro) sono impostazioni del GM.
 
 ## Una sessione di incursione
 
 **Ufficiali**
 
-1. Scheda **Sessione** → **Nuova sessione**.
+1. Scheda **Sessione** → **Nuova sessione**: dalle un nome e scegli il numero di SR per giocatore (o «senza SR»). Puoi prepararla giorni prima, e prepararne diverse.
 2. Il maestro del bottino apre il bottino del boss: la **finestra di assegnazione** si apre da sola. Puoi anche fare Alt + clic sinistro su un oggetto delle tue borse.
 3. Scegli l'oggetto, poi **Avvia**: il tuo clic annuncia l'oggetto nella chat d'incursione, con gli intervalli e il tempo.
 4. I tiri arrivano in diretta. Allo scadere del tempo, **Conferma** (o **Ritira parità**): il tuo clic annuncia il vincitore.
@@ -79,7 +79,7 @@ Niente sito, niente esportazioni, niente fogli di calcolo. I dati passano solo d
 
 **Incursori**
 
-- Scheda **Miei SR**: clicca un oggetto per prenotarlo, di nuovo per un doppio SR, clic destro per toglierne uno. Gli SR si bloccano al primo oggetto tirato della settimana (o quando un ufficiale li blocca).
+- Scheda **Miei SR**: scegli la sessione in alto, poi clicca un oggetto per prenotarlo, di nuovo per un doppio SR, clic destro per toglierne uno. Gli SR di una sessione si bloccano al suo primo oggetto tirato (o quando un ufficiale li blocca); le altre sessioni restano aperte.
 - Quando cade un oggetto, la tua **finestra di tiro** mostra cosa puoi tirare. Un clic fa il `/roll` giusto per te.
 
 <p align="center">
@@ -87,7 +87,7 @@ Niente sito, niente esportazioni, niente fogli di calcolo. I dati passano solo d
 </p>
 
 - Scheda **Punti**: i punti di tutti, oggetto per oggetto. Scheda **Cronologia**: tutto quello che è successo, chi e quando.
-- PUG o niente addon? Sussurra a un ufficiale `!SR [oggetto] [oggetto]` (link di oggetti, attaccati o separati, o numeri di oggetto). `!SR` da solo ti ridà i tuoi SR della settimana.
+- PUG o niente addon? Sussurra a un ufficiale `!SR [oggetto] [oggetto]` (link di oggetti, attaccati o separati, o numeri di oggetto). `!SR` da solo ti ridà i tuoi SR. Se ci sono più sessioni aperte, aggiungi il numero: `!SR1 [oggetto]`, `!SR2 [oggetto]`.
 
 ## Diritti per grado
 

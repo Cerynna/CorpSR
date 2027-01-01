@@ -30,7 +30,7 @@ Sin web, sin exportar, sin hojas de cálculo. Los datos solo viajan por el canal
 
 ## Funciones
 
-- **SR de la semana**: 2 por semana (ajuste del GM), en cualquier objeto de cualquier banda. Doble SR permitido.
+- **SR por sesión**: al crear una sesión, el oficial decide cuántos SR tiene cada uno, o ninguno. Puede haber varias sesiones abiertas a la vez, cada una con sus SR y su bloqueo. Cualquier objeto de cualquier banda, doble SR permitido.
 - **Dungeon Journal** (addon opcional): el botín de las bandas se añade jefe por jefe en cuanto se conecta un oficial que lo tiene, y todos lo ven. **Mis SR** muestra los jefes bajo cada banda.
 - **Puntos**: pierdes un objeto que habías reservado → +10 puntos en él. Tu tirada SR = tirada + puntos.
 - **Prioridad clara**: SR > +1 > +1 ya botín > +2 > Transfiguración, según el rango de la tirada.
@@ -62,13 +62,13 @@ Sin web, sin exportar, sin hojas de cálculo. Los datos solo viajan por el canal
 - **+1 ya botín**: desde tu primera victoria en +1 de la semana (o de la sesión, ajuste del GM). Las victorias en SR, +2 o transfiguración no cuentan.
 - **Solo cuenta tu primera tirada válida.** Si caen N copias, ganan los N mejores.
 - **Los PUG** (jugadores de fuera de la hermandad) siguen exactamente las mismas reglas que la hermandad: SR (susurrando `!SR`), puntos y todos los tipos de tirada.
-- Todos los valores (puntos, número de SR, doble SR, rangos de tirada) son ajustes del GM.
+- Todos los valores (puntos, número de SR por defecto, doble SR, rangos de tirada) son ajustes del GM.
 
 ## Una sesión de banda
 
 **Oficiales**
 
-1. Pestaña **Sesión** → **Nueva sesión**.
+1. Pestaña **Sesión** → **Nueva sesión**: ponle un nombre y elige el número de SR por jugador (o «sin SR»). Puedes prepararla con días de antelación, y preparar varias.
 2. El maestro despojador abre el botín del jefe: la **ventana de reparto** se abre sola. También puedes hacer Alt + clic izquierdo en un objeto de tus bolsas.
 3. Elige el objeto y luego **Lanzar**: tu clic anuncia el objeto en el chat de banda, con los rangos y el tiempo.
 4. Las tiradas llegan en directo. Cuando se acaba el tiempo, **Validar** (o **Repetir empate**): tu clic anuncia al ganador.
@@ -79,7 +79,7 @@ Sin web, sin exportar, sin hojas de cálculo. Los datos solo viajan por el canal
 
 **Jugadores**
 
-- Pestaña **Mis SR**: haz clic en un objeto para reservarlo, otra vez para un doble SR, clic derecho para quitar uno. Los SR se bloquean con el primer objeto tirado de la semana (o cuando un oficial los bloquea).
+- Pestaña **Mis SR**: elige la sesión arriba y haz clic en un objeto para reservarlo, otra vez para un doble SR, clic derecho para quitar uno. Los SR de una sesión se bloquean con su primer objeto tirado (o cuando un oficial los bloquea); las demás sesiones siguen abiertas.
 - Cuando cae un objeto, tu **ventana de tirada** muestra lo que puedes tirar. Un clic hace la `/roll` correcta por ti.
 
 <p align="center">
@@ -87,7 +87,7 @@ Sin web, sin exportar, sin hojas de cálculo. Los datos solo viajan por el canal
 </p>
 
 - Pestaña **Puntos**: los puntos de todos, objeto por objeto. Pestaña **Historial**: todo lo que pasó, quién y cuándo.
-- ¿PUG o sin addon? Susurra a un oficial `!SR [objeto] [objeto]` (enlaces de objetos, juntos o separados, o números de objeto). `!SR` solo te devuelve tus SR de la semana.
+- ¿PUG o sin addon? Susurra a un oficial `!SR [objeto] [objeto]` (enlaces de objetos, juntos o separados, o números de objeto). `!SR` solo te devuelve tus SR. Si hay varias sesiones abiertas, añade el número: `!SR1 [objeto]`, `!SR2 [objeto]`.
 
 ## Permisos por rango
 

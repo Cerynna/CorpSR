@@ -47,7 +47,11 @@ Test("historique varie : points aux drops, gains SR remis a 0, soirees MC + Onyx
     for _, a in ipairs(st.awards) do cats[a.c] = (cats[a.c] or 0) + 1 end
     Ok((cats.sr or 0) >= 5, "des gains par SR")
     Ok((cats.bank or 0) + (cats.de or 0) + (cats.ms or 0) + (cats.os or 0) + (cats.mog or 0) + (cats.dl or 0) >= 1, "des objets hors SR")
-    Eq(#st.order, 5, "une soiree par semaine")
+    local played = 0
+    for _, sid in ipairs(st.order) do
+        if st.sessions[sid].closed then played = played + 1 end
+    end
+    Eq(played, 5, "une soiree par semaine")
     local onyInMc = 0
     for _, a in ipairs(st.awards) do
         if a.i == 17078 or a.i == 18205 or a.i == 17064 or a.i == 18813 or a.i == 17067 or a.i == 17068 or a.i == 17075 or a.i == 18423 or a.i == 16921 then onyInMc = onyInMc + 1 end
@@ -64,15 +68,24 @@ Test("historique varie : points aux drops, gains SR remis a 0, soirees MC + Onyx
     Ok(some > 12, "des points pour beaucoup de monde : " .. some)
 end)
 
-Test("semaine en cours : SR ouverts, rien de verrouille, le joueur libre de choisir", function()
+Test("semaine en cours : deux sessions ouvertes, chacune ses SR, le joueur libre de choisir", function()
     local b = build()
     local st = J.Replay(b.list)
     local w = b.week
-    Ok(not J.Locked(st, w), "pas verrouille")
-    Ok(J.SR(st, w, "4620-00D54EFC") == nil, "le joueur n a pas encore de SR")
-    local n = 0
-    for _ in pairs(st.sr[w] or {}) do n = n + 1 end
-    Ok(n >= 10, "les autres ont pose leurs SR")
+    local open = {}
+    for _, sid in ipairs(st.order) do
+        local s = st.sessions[sid]
+        if not s.closed then open[#open + 1] = s end
+    end
+    Eq(#open, 2, "MC et Onyxia")
+    Eq(open[1].nsr .. "," .. open[2].nsr, "2,1", "nombre de SR de chacune")
+    for x, s in ipairs(open) do
+        Ok(not J.Locked(st, s), "pas verrouillee")
+        Ok(J.SR(st, s, "4620-00D54EFC", w) == nil, "le joueur n a pas encore de SR")
+        local n = 0
+        for _ in pairs(J.SRs(st, s, w)) do n = n + 1 end
+        Ok(n >= (x == 1 and 10 or 4), "les autres ont pose leurs SR : " .. n)
+    end
     Ok(J.Points(st, "4620-00D54EFC", 16800) >= 0, "points du joueur lisibles")
 end)
 

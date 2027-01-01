@@ -60,22 +60,73 @@ Test("Mes SR : poser, double SR, plein, retirer, case vide", function()
     local first = f.list.rows[1]
     local item = first.d.item
     first:Click("LeftButton")
-    local J = ns.Journal
-    local st, w = ns.State(), ns.Week()
-    Eq(J.SR(st, w, ns.me)[1], item, "SR pose")
+    -- mes SR dans la session choisie en haut
+    local function my() return ns.Journal.SR(ns.State(), ns.MineView.Session(), ns.me, ns.Week()) end
+    Eq(my()[1], item, "SR pose")
     -- le meme objet remonte en tete : second clic = double SR
     f.list.rows[1]:Click("LeftButton")
-    st = ns.State()
-    Eq(#J.SR(st, w, ns.me), 2, "double SR")
+    Eq(#my(), 2, "double SR")
     f.list.rows[3]:Click("LeftButton")
     Ok(P.foot:GetText():find("2", 1, true), "plein : message")
-    Eq(#J.SR(ns.State(), w, ns.me), 2, "toujours 2")
+    Eq(#my(), 2, "toujours 2")
     -- clic droit : en retire un ; clic sur une case : la vide
     f.list.rows[1]:Click("RightButton")
-    Eq(#J.SR(ns.State(), w, ns.me), 1, "un retire")
+    Eq(#my(), 1, "un retire")
     f.slots[1]:Click()
-    Ok(J.SR(ns.State(), w, ns.me) == nil, "case videe")
+    Ok(my() == nil, "case videe")
     Ok(FS.Texts(f):find("SR 1 : libre", 1, true), "case libre affichee")
+    Eq(#FS.errors, 0, "erreurs")
+end)
+
+Test("Mes SR : on choisit la session ; deux sessions, chacune ses SR ; la verrouillee se consulte", function()
+    local FS, ns, P, J = open()
+    J = ns.Journal
+    P.CloseIntro()
+    ns.StartDemo(0)
+    tab(P, "mine"):Click()
+    FS.Layout()
+    local f, V, D = P.frames.mine, ns.MineView, ns.Distrib
+    local free = D.SRSessions()
+    Eq(#free, 2, "deux sessions prennent des SR")
+    Eq(V.Session().id, free[1].id, "par defaut : la premiere")
+    Ok(f.session.label:GetText():find("2 SR", 1, true), "son nom et ses SR : " .. tostring(f.session.label:GetText()))
+    local function my(s) return J.SR(ns.State(), ns.State().sessions[s.id], ns.me, ns.Week()) or {} end
+    f.list.rows[1]:Click("LeftButton")
+    f.list.rows[1]:Click("LeftButton")
+    Eq(#my(free[1]), 2, "deux SR dans la premiere")
+    -- la deuxieme : ses propres cases (1 SR)
+    f.session:Click()
+    local row
+    for _, r in ipairs(ns.UI.Menu().rows) do
+        if r:IsShown() and r.value == free[2].id then row = r end
+    end
+    row:Click()
+    FS.Layout()
+    Eq(V.Session().id, free[2].id, "deuxieme choisie")
+    Ok(f.slots[1]:IsShown() and not f.slots[2]:IsShown(), "une seule case")
+    Ok(f.state:GetText():find("0/1", 1, true), "rien pose dans celle-ci")
+    f.list.rows[3]:Click("LeftButton")
+    Eq(#my(free[2]), 1, "un SR dans la deuxieme")
+    f.list.rows[4]:Click("LeftButton")
+    Eq(#my(free[2]), 1, "pas plus")
+    Eq(#my(free[1]), 2, "la premiere ne bouge pas")
+    -- verrouiller la premiere : la deuxieme reste ouverte
+    ns.SessionActions.Lock(free[1], true)
+    FS.Layout()
+    Eq(V.Session().id, free[2].id, "toujours la deuxieme")
+    f.list.rows[1]:Click("RightButton")
+    Eq(#my(free[2]), 0, "encore modifiable")
+    f.session:Choose(free[1].id)
+    FS.Layout()
+    Ok(f.state:GetText():find("verrouillés", 1, true), "la premiere : verrouillee")
+    Ok(f.session.label:GetText():find("verrouillée", 1, true), "dit dans la liste")
+    f.list.rows[1]:Click("RightButton")
+    Eq(#my(free[1]), 2, "plus modifiable")
+    Ok(P.foot:GetText():find("verrouillés", 1, true), "message")
+    -- une session sans SR n est pas proposee
+    ns.SessionActions.Open({ sr = 0, nm = "Sans rien" })
+    local a, b = D.SRSessions()
+    Eq(#a + #b, 2, "sans SR : pas dans la liste")
     Eq(#FS.errors, 0, "erreurs")
 end)
 
@@ -87,8 +138,9 @@ Test("Mes SR : une case par SR permis (6, 10), dans la largeur, l etat sur sa li
     local f = P.frames.mine
     f:SetWidth(624)
     local function check(n)
-        ns.Write("cfg", { c = { nsr = n } })
-        Eq(ns.State().cfg.nsr, n, "reglage " .. n)
+        ns.SessionActions.Open({ sr = n })
+        ns.ui.mine = ns.ui.session
+        Eq(ns.MineView.Session().nsr, n, "session a " .. n .. " SR")
         P.Refresh()
         local shown, bottom = 0, 0
         for s, b in ipairs(f.slots) do
@@ -142,12 +194,9 @@ Test("Points, Historique, Reglages, Session : contenu", function()
     Ok(visibleRows(h) > 5, "historique")
     -- les SR des autres de la semaine en cours (pas verrouilles) sont caches
     Ok(FS.Texts(h):find("cachés jusqu'au verrouillage", 1, true), "SR des autres caches")
-    local J = ns.Journal
     for _, r in ipairs(P.frames.points.list.rows) do
         local d = r.d
-        if d and d.current and d.p ~= ns.me then
-            Ok(J.Locked(ns.State(), "MC", ns.Week()), "en cours d un autre visible avant verrouillage")
-        end
+        Ok(not (d and d.current and d.p ~= ns.me), "en cours d un autre visible avant verrouillage")
     end
     -- liste deroulante : un clic l ouvre, on choisit « SR »
     h.kind:Click("LeftButton")
@@ -173,7 +222,7 @@ Test("Points, Historique, Reglages, Session : contenu", function()
     local s = P.frames.session
     Ok(visibleRows({ list = s.left }) >= 5, "soirees")
     Ok(FS.Texts(s):find("attribué", 1, true), "detail : objets attribues")
-    Ok(FS.Texts(s):find("Session du", 1, true), "sessions sans raid")
+    Ok(s.head:GetText():find("1 SR", 1, true), "nombre de SR de la session : " .. s.head:GetText())
     s.left.rows[2]:Click()
     Eq(ns.ui.session, s.left.rows[2].d.id, "autre soiree")
     tab(P, "award"):Click()
@@ -196,7 +245,15 @@ Test("sortie de la demo : la vraie guilde, aucun objet connu", function()
     Ok(st.raids.MISC and st.raids.MISC.items[19019], "objet ajoute par un novice")
     FS.Layout()
     P.frames.mine.list.rows[1]:Click("LeftButton")
-    Eq(ns.Journal.SR(ns.State(), ns.Week(), ns.me)[1], 19019, "et reserve")
+    Ok(P.foot:GetText():find("Aucune session ouverte", 1, true), "pas de session : message")
+    -- le maitre de guilde cree une session : on y pose ses SR
+    local t = ns.Now() - 30
+    local open = { a = "4620-0000AAAA", rk = 0, t = t, n = 1, w = ns.Week(t), k = "open", sr = 1, nm = "Jeudi" }
+    Eq(ns.Store():Add(open), "new", "session du GM")
+    ns.Fire("data")
+    FS.Layout()
+    P.frames.mine.list.rows[1]:Click("LeftButton")
+    Eq(ns.Journal.SR(ns.State(), ns.MineView.Session(), ns.me)[1], 19019, "et reserve")
     Ok(not tab(P, "session"):IsShown(), "novice : pas de session")
 end)
 
@@ -443,7 +500,8 @@ Test("Alt + clic gauche dans les sacs : l objet arrive dans l attribution", func
     end }
     local alt = false
     _G.IsAltKeyDown = function() return alt end
-    -- ni fenetre ni soiree : rien
+    -- ni fenetre ni soiree : rien (les sessions prevues par la demo, fermees)
+    for _, s in ipairs(ns.Distrib.OpenSessions()) do ns.SessionActions.Close(s) end
     FS.Fire("GLOBAL_MOUSE_DOWN", "LeftButton")
     alt = true
     FS.Fire("GLOBAL_MOUSE_DOWN", "LeftButton")

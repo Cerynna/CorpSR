@@ -172,17 +172,19 @@ function D.Build(o)
         return out
     end
 
-    -- une soiree : SR de la semaine, ouverture, verrouillage, plusieurs
-    -- raids d affilee (MC puis Onyxia), butin, fermeture
+    -- une soiree : ouverte d avance avec 2 SR par joueur, SR de chacun,
+    -- verrouillage, plusieurs raids d affilee (MC puis Onyxia), butin, fermeture
     local function evening(w, raids, opts)
         opts = opts or {}
         local start = weekStart(w)
-        for i, m in ipairs(people) do
-            E(m.key, start + 86400 + i * 97, "sr", { i = { wishes[m.key][1], wishes[m.key][2] } })
-        end
         local by = (w % 2 == 0) and OFF1 or OFF2
+        local names = {}
+        for x, rd in ipairs(raids) do names[x] = o.raids[rd[1]] end
+        local _, sid = E(by, start + 80000, "open", { sr = 2, nm = table.concat(names, " + ") })
+        for i, m in ipairs(people) do
+            E(m.key, start + 86400 + i * 97, "sr", { s = sid, i = { wishes[m.key][1], wishes[m.key][2] } })
+        end
         local tr = start + 2 * 86400 + 20 * 3600 + 1800
-        local _, sid = E(by, tr, "open", {})
         local present, pr = {}, {}
         for _, m in ipairs(people) do
             local away = rng(100) <= 15
@@ -194,7 +196,7 @@ function D.Build(o)
         end
         E(by, tr + 900, "lock", { s = sid, pr = pr })
         if opts.afterLock then
-            E(opts.afterLock, tr + 1600, "sr", { i = { MC.items[1] } })
+            E(opts.afterLock, tr + 1600, "sr", { s = sid, i = { MC.items[1] } })
         end
 
         local t, n = tr + 2400, 0
@@ -207,7 +209,7 @@ function D.Build(o)
                 -- presents qui l ont SR : credites apres le jet s ils ne l ont pas eu
                 local cr = {}
                 for _, m in ipairs(people) do
-                    if present[m.key] and J.SRCount(st, w, m.key, item) > 0 then cr[#cr + 1] = m.key end
+                    if present[m.key] and J.SRCount(st, st.sessions[sid], m.key, item) > 0 then cr[#cr + 1] = m.key end
                 end
                 local function info(p)
                     local inf = J.Info(st, sid, p, item)
@@ -280,13 +282,17 @@ function D.Build(o)
         evening(w, raids, opts)
     end
 
-    -- semaine en cours : SR poses, pas encore de soiree
+    -- semaine en cours : deux soirees prevues d avance, MC avec 2 SR et
+    -- Onyxia avec 1 SR ; les membres ont pose les leurs, rien de verrouille
     local start = weekStart(W)
+    local _, nextMC = E(OFF1, start - 7200, "open", { sr = 2, nm = o.raids.MC })
+    local _, nextONY = E(OFF1, start - 7100, "open", { sr = 1, nm = o.raids.ONY })
     local span = math.max(1, o.now - start - 60)
     for i, m in ipairs(people) do
         if m.key ~= o.me and rng(10) <= 8 then
             local t = start + math.floor(span * i / (#people + 2))
-            E(m.key, t, "sr", { i = { wishes[m.key][1], wishes[m.key][2] } })
+            E(m.key, t, "sr", { s = nextMC, i = { wishes[m.key][1], wishes[m.key][2] } })
+            if i % 2 == 0 then E(m.key, t, "sr", { s = nextONY, i = { ONY.items[i % 3 + 1] } }) end
         end
     end
 

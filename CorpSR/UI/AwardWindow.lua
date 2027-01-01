@@ -259,11 +259,21 @@ local function bagItemUnderMouse()
     return nil
 end
 
+-- une soiree se joue : commencee, ou ouverte alors qu on est en groupe (une
+-- session prevue pour jeudi ne fait pas surgir la fenetre en ville)
+local function playing()
+    local group = ns.demo or ns.Api(IsInGroup)
+    for _, s in ipairs(ns.Distrib.OpenSessions()) do
+        if s.started or group then return true end
+    end
+    return false
+end
+
 --- Ajoute un objet des sacs a l attribution (fenetre ouverte ou soiree en
 -- cours ; droit « award »). Rend true si c est fait.
 function W.AddFromBag(id)
     if not (id and ns.Can("award")) then return false end
-    if not (W.IsShown() or ns.Distrib.LiveSession()) then return false end
+    if not (W.IsShown() or playing()) then return false end
     ns.Raid.AddLoot(id)
     ns.AwardView.Pick(id)
     W.Show()

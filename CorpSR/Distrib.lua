@@ -22,14 +22,57 @@ local J, R = ns.Journal, ns.Rules
 local D = {}
 ns.Distrib = D
 
---- Soiree en cours (ouverte, pas fermee), la plus recente, ou nil.
-function D.LiveSession()
+--- Sessions ouvertes (pas fermees), la plus recente d abord. Depuis le
+-- 02/01, plusieurs peuvent l etre : on en prevoit d avance pour les SR.
+function D.OpenSessions()
     local st = ns.State()
+    local out = {}
     for x = #st.order, 1, -1 do
         local s = st.sessions[st.order[x]]
-        if not s.closed then return s end
+        if not s.closed then out[#out + 1] = s end
     end
-    return nil
+    return out
+end
+
+--- Sessions ouvertes qui prennent des SR, la plus ancienne d abord : celles
+-- ou l on peut encore en poser, puis celles deja verrouillees. Une ancienne
+-- session (SR de la semaine) ne compte que pendant sa semaine.
+function D.SRSessions()
+    local st = ns.State()
+    local free, locked = {}, {}
+    for _, s in ipairs(D.OpenSessions()) do
+        if s.nsr and s.nsr > 0 or not s.nsr and s.w == ns.Week() then
+            table.insert(J.Locked(st, s) and locked or free, 1, s)
+        end
+    end
+    return free, locked
+end
+
+-- le choix du distributeur et une session commencee valent une soiree
+local RECENT = 12 * 3600
+local function memory() return ns.demo or ns.db or D end
+
+--- Session du distributeur, celle ou vont les attributions : la seule
+-- ouverte ; s il y en a plusieurs, celle qu il a choisie, sinon la derniere
+-- commencee. nil et « pick » s il doit la choisir, nil seul s il n y en a pas.
+function D.LiveSession()
+    local open = D.OpenSessions()
+    if #open <= 1 then return open[1] end
+    local now, m = ns.Now(), memory().live
+    local best
+    for _, s in ipairs(open) do
+        if m and m.id == s.id and now - m.t < RECENT then return s end
+        if s.started and now - s.started < RECENT and (not best or s.started > best.started) then best = s end
+    end
+    if best then return best end
+    return nil, "pick"
+end
+
+--- Le distributeur choisit sa session (pas pendant une attribution).
+function D.PickSession(id)
+    if D.cur or D.leftover then return end
+    memory().live = { id = id, t = ns.Now() }
+    ns.Fire("distrib", "session")
 end
 
 --- Presents a noter au verrouillage : membres de la guilde du groupe et
@@ -78,16 +121,20 @@ end
 -- qu il ne credite pas deux fois.
 function D.Start(item, count)
     if not ns.Can("award") then return nil, "right" end
-    local s = D.LiveSession()
-    if not s then return nil, "session" end
+    local s, none = D.LiveSession()
+    if not s then return nil, none or "session" end
     if type(item) ~= "number" then return nil, "item" end
     -- les SR comptent une fois verrouilles : on verrouille au premier objet
-    if not s.locked then
+    -- (une session sans SR n a rien a verrouiller)
+    if not s.locked and s.nsr ~= 0 then
         if not ns.Can("session") then return nil, "unlocked" end
         if not ns.Write("lock", { s = s.id, pr = D.PresentKeys(s) }) then return nil, "unlocked" end
-        s = D.LiveSession()
+        s = ns.State().sessions[s.id]
     end
     if D.cur then D.Finish() end
+    -- l objet suivant reste dans cette session, meme si un autre officier en
+    -- commence une ailleurs
+    memory().live = { id = s.id, t = ns.Now() }
     D.leftover = nil
     local roster = ns.Roster()
     local cur = { id = newId(), sid = s.id, item = item, count = count or 1,
@@ -100,13 +147,13 @@ function D.Start(item, count)
     local st = ns.State()
     for _, m in ipairs(cur.group.list) do
         if not roster.byKey[m.key] then cur.names[m.key] = m.name end
-        if J.SRCount(st, s.w, m.key, item) > 0 then cur.cr[#cur.cr + 1] = m.key end
+        if J.SRCount(st, s, m.key, item) > 0 then cur.cr[#cur.cr + 1] = m.key end
     end
     table.sort(cur.cr)
     cur.attr = R.NewAttribution({
         item = item, count = cur.count, settings = ns.State().cfg,
         info = function(p)
-            local inf = J.Info(ns.State(), s.id, p, item)
+            local inf = J.Info(ns.State(), s.id, p, item, ns.Week())
             inf.present = cur.group.byKey[p] ~= nil
             return inf
         end,

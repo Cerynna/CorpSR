@@ -1,9 +1,11 @@
 --[[--------------------------------------------------------------------------
     CorpSR - vue « Mes SR »
 
-    Regles du 16/10/2026 : 2 SR par semaine au total, sur n importe quels
-    objets de n importe quels raids, a reposer chaque semaine ; on gagne
-    les points d un SR quand l objet tombe et qu on est dans le raid.
+    Regles du 02/01/2027 : les SR se posent session par session. En haut,
+    la session (celles ouvertes qui prennent des SR ; celles deja
+    verrouillees se consultent), puis une case par SR qu elle permet, sur
+    n importe quels objets de n importe quels raids. On gagne les points
+    d un SR quand l objet tombe et qu on est dans le raid.
     La liste : tous les objets connus de la guilde (appris en tombant, ou
     ajoutes par n importe qui : glisser un objet sur « + Objet », ou taper
     son numero), filtres par raid et par recherche.
@@ -19,7 +21,8 @@ local J = ns.Journal
 
 ns.ui = ns.ui or {}
 local V = { group = "*", query = "" }
-local MAX_SLOTS = 10   -- une case par SR permis (reglage : 1 a 10)
+local MAX_SLOTS = 10   -- une case par SR permis dans la session (10 au plus)
+local SLOTS_Y = -58    -- premiere rangee de cases, sous la session
 
 -- groupes d objets (un par raid) encore suivis
 local function groups()
@@ -57,10 +60,22 @@ local function groupOf(st, item)
     return nil
 end
 
+--- La session choisie en haut ; par defaut, la prochaine ou l on peut encore
+-- poser des SR, sinon la derniere verrouillee. nil : aucune n en prend.
+function V.Session()
+    local free, locked = ns.Distrib.SRSessions()
+    for _, list in ipairs({ free, locked }) do
+        for _, s in ipairs(list) do
+            if s.id == ns.ui.mine then return s end
+        end
+    end
+    return free[1] or locked[#locked]
+end
+
 -- SR des autres (apres le verrouillage) : [itemID] = { cles }
-local function guildSR(st, w)
+local function guildSR(st, s)
     local out = {}
-    for p, items in pairs(st.sr[w] or {}) do
+    for p, items in pairs(J.SRs(st, s, ns.Week())) do
         for _, i in ipairs(items) do
             out[i] = out[i] or {}
             table.insert(out[i], p)
@@ -69,20 +84,23 @@ local function guildSR(st, w)
     return out
 end
 
-local function mine(st, w)
+local function mine(st, s)
     local list = {}
-    for i, v in ipairs(J.SR(st, w, ns.Me()) or {}) do list[i] = v end
+    for i, v in ipairs(s and J.SR(st, s, ns.Me(), ns.Week()) or {}) do list[i] = v end
     return list
 end
 
---- Change ses SR : delta +1 (ajoute item) ou -1 (en retire un).
+--- Change ses SR dans la session choisie : delta +1 (ajoute item) ou -1 (en
+-- retire un).
 function V.Change(item, delta)
     if not ns.InGuild() then return ns.Panel.Notice(L.MINE_NOT_GUILD, true) end
-    local st, w = ns.State(), ns.Week()
-    if J.Locked(st, w) then return ns.Panel.Notice(L.MINE_LOCKED, true) end
-    local list = mine(st, w)
+    local st, s = ns.State(), V.Session()
+    if not s then return ns.Panel.Notice(L.MINE_NO_SESSION, true) end
+    if J.Locked(st, s) then return ns.Panel.Notice(s.nsr and L.MINE_S_FROZEN or L.MINE_LOCKED, true) end
+    local list = mine(st, s)
     if delta > 0 then
-        if #list >= st.cfg.nsr then return ns.Panel.Notice(L.MINE_FULL:format(st.cfg.nsr), true) end
+        local max = J.MaxSR(st, s)
+        if #list >= max then return ns.Panel.Notice(L.MINE_FULL:format(max), true) end
         if not st.cfg.dbl then
             for _, i in ipairs(list) do
                 if i == item then return ns.Panel.Notice(L.MINE_NODBL, true) end
@@ -99,7 +117,7 @@ function V.Change(item, delta)
         end
         if not found then return end
     end
-    local ok, why = ns.Write("sr", { i = list })
+    local ok, why = ns.WriteSR(s, list)
     if not ok then return ns.Panel.Notice(L.WRITE_FAILED:format(tostring(why)), true) end
     ns.Panel.Notice(ns.demo and L.MINE_SAVED_DEMO or L.MINE_SAVED)
 end
@@ -219,10 +237,34 @@ local function build(parent)
     num:SetPoint("LEFT", add, "RIGHT", 4, 0)
     f.num = num
 
-    -- ligne 2 : mes SR de la semaine, etat
+    -- ligne 2 : la session ou l on pose ses SR
+    local slabel = UI.Text(f, "GameFontNormal")
+    slabel:SetPoint("TOPLEFT", 2, -33)
+    slabel:SetPoint("TOPRIGHT", f, "TOPLEFT", 70, -33)
+    slabel:SetHeight(16)
+    slabel:SetText(L.TAB_SESSION)
+    local session = UI.Select(f, 340, function()
+        local out = {}
+        for _, list in ipairs({ ns.Distrib.SRSessions() }) do
+            for _, s in ipairs(list) do out[#out + 1] = { s.id, ns.SessionChoice(s) } end
+        end
+        if #out == 0 then out[1] = { false, UI.Hex("dim") .. L.NO_SESSION .. "|r" } end
+        return out
+    end, function()
+        local s = V.Session()
+        return s and s.id or false
+    end, function(id)
+        ns.ui.mine = id or nil
+        ns.Panel.Refresh()
+    end)
+    session:SetPoint("TOPLEFT", 72, -29)
+    session.tip = { L.TAB_SESSION, { L.MINE_PICK_TIP } }
+    f.session = session
+
+    -- ligne 3 : mes SR dans cette session, puis leur etat
     local label = UI.Text(f, "GameFontNormal")
-    label:SetPoint("TOPLEFT", 2, -34)
-    label:SetPoint("TOPRIGHT", f, "TOPLEFT", 70, -34)
+    label:SetPoint("TOPLEFT", 2, -64)
+    label:SetPoint("TOPRIGHT", f, "TOPLEFT", 70, -64)
     label:SetHeight(16)
     label:SetText(L.MY_SR)
 
@@ -230,7 +272,7 @@ local function build(parent)
     for s = 1, MAX_SLOTS do
         local b = UI.Button(f, "", 150)
         b:SetHeight(26)
-        b:SetPoint("TOPLEFT", 72 + (s - 1) * 154, -28)
+        b:SetPoint("TOPLEFT", 72 + (s - 1) * 154, SLOTS_Y)
         b.icon = UI.Icon(b, 18)
         b.icon:SetPoint("LEFT", 4, 0)
         b.label:ClearAllPoints()
@@ -243,7 +285,7 @@ local function build(parent)
         f.slots[s] = b
     end
 
-    -- etat de la semaine : sa ligne, sous les cases
+    -- etat de la session : sa ligne, sous les cases
     local state = UI.Text(f, "GameFontNormalSmall")
     state:SetHeight(16)
     f.state = state
@@ -274,9 +316,9 @@ function layoutSlots(f, n)
         local row, col = math.floor((s - 1) / perRow), (s - 1) % perRow
         b:SetWidth(w)
         b:ClearAllPoints()
-        b:SetPoint("TOPLEFT", 72 + col * (w + 4), -28 - row * 30)
+        b:SetPoint("TOPLEFT", 72 + col * (w + 4), SLOTS_Y - row * 30)
     end
-    local y = -28 - rows * 30 - 1
+    local y = SLOTS_Y - rows * 30 - 1
     f.state:ClearAllPoints()
     f.state:SetPoint("TOPLEFT", 72, y)
     f.state:SetPoint("TOPRIGHT", f, "TOPRIGHT", -4, y)
@@ -287,16 +329,19 @@ end
 
 local function refresh(f)
     f.group:Update()
-    local st, w = ns.State(), ns.Week()
-    local locked = J.Locked(st, w)
-    local my = mine(st, w)
-    local nsr = st.cfg.nsr
+    f.session:Update()
+    local st, session = ns.State(), V.Session()
+    local locked = session and J.Locked(st, session)
+    local my = mine(st, session)
+    local nsr = session and J.MaxSR(st, session) or 0
     if not ns.InGuild() then
         f.state:SetText(UI.Hex("bad") .. L.MINE_NOT_GUILD .. "|r")
+    elseif not session then
+        f.state:SetText(UI.Hex("dim") .. L.MINE_NO_SESSION .. "|r")
     elseif locked then
-        f.state:SetText(L.MINE_STATE_LOCKED:format(ns.WeekDate(w), ns.Date(locked)))
+        f.state:SetText(L.MINE_S_LOCKED:format(ns.Date(locked)))
     else
-        f.state:SetText(L.MINE_STATE_OPEN:format(ns.WeekDate(w), #my, nsr))
+        f.state:SetText(L.MINE_S_OPEN:format(#my, nsr))
     end
     for _, b in ipairs(f.slots) do b:Hide() end
     layoutSlots(f, math.min(nsr, MAX_SLOTS))
@@ -308,12 +353,12 @@ local function refresh(f)
             b.icon:SetItem(item)
             b.icon:Show()
             -- objet deja gagne cette semaine : le SR est consomme
-            if J.SRWon(st, w, ns.Me(), item) then
+            if J.SRWon(st, session, ns.Me(), item, ns.Week()) then
                 b:SetLabel(UI.Hex("good") .. (ns.Item(item) or ("#" .. item)) .. "|r")
                 b.tip = { L.SLOT_FULL, { L.SLOT_WON }, item = item }
             else
                 b:SetLabel(ns.ItemText(item))
-                b.tip = { L.SLOT_FULL, { { locked and L.MINE_LOCKED or L.SLOT_CLICK, 0.6, 0.6, 0.6 } }, item = item }
+                b.tip = { L.SLOT_FULL, { { locked and L.MINE_S_FROZEN or L.SLOT_CLICK, 0.6, 0.6, 0.6 } }, item = item }
             end
         else
             b.icon:Hide()
@@ -327,7 +372,7 @@ local function refresh(f)
     -- ceux des autres une fois verrouille)
     local counts = {}
     for _, i in ipairs(my) do counts[i] = (counts[i] or 0) + 1 end
-    local who = locked and guildSR(st, w) or {}
+    local who = locked and guildSR(st, session) or {}
     local seen, rows = {}, {}
     local gk, gb = splitGroup(V.group)
     local function add(item, g, order)

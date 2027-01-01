@@ -60,7 +60,7 @@ local VALUES = {
     { "num", function() return label(L.SET_PTS) end, function(d) return d.pts end,
         function(d, n) d.pts = clamp(d.pts + n, 1, 1000) end },
     { "num", function() return label(L.SET_NSR) end, function(d) return d.nsr end,
-        function(d, n) d.nsr = clamp(d.nsr + n, 1, 10) end },
+        function(d, n) d.nsr = clamp(d.nsr + n, 1, 10) end, L.SET_NSR_TIP },
     { "bool", function() return label(L.SET_DBL) end, function(d) return d.dbl end,
         function(d) d.dbl = not d.dbl end },
     { "dl", function() return label(L.SET_DL) end, function(d) return d.dl end },
@@ -137,7 +137,7 @@ local function build(parent)
             end)
             ctl:SetPoint("TOPRIGHT", f, "TOPLEFT", VAL_W, y)
             ctl.box:EnableMouse(true)
-            ctl.box:SetScript("OnEnter", function(self) UI.Tip(self, lab:GetText(), { L.SET_EDIT_TIP }) end)
+            ctl.box:SetScript("OnEnter", function(self) UI.Tip(self, lab:GetText(), { v[5] or L.SET_EDIT_TIP, v[5] and L.SET_EDIT_TIP }) end)
             ctl.box:SetScript("OnLeave", UI.HideTip)
         elseif v[1] == "bool" then
             ctl = UI.Check(f, function()

@@ -347,7 +347,8 @@ function UI.CloseMenu() if menu then menu:Hide() end end
 
 --- Liste deroulante : le choix en cours et une fleche ; un clic ouvre la
 -- liste des choix. options() rend { { valeur, libelle }... } ; get() la
--- valeur ; set(valeur). b:Choose(valeur) choisit sans ouvrir.
+-- valeur ; set(valeur). b:Choose(valeur) choisit sans ouvrir ;
+-- b.menuWidth : largeur de la liste, si les choix depassent le bouton.
 function UI.Select(parent, width, options, get, set)
     local b = CreateFrame("Button", nil, parent)
     b:SetSize(width, 22)
@@ -396,7 +397,7 @@ function UI.Select(parent, width, options, get, set)
         end
         menu:ClearAllPoints()
         menu:SetPoint("TOPLEFT", self, "BOTTOMLEFT", 0, -3)
-        menu:SetWidth(math.max(self:GetWidth() or width, 120))
+        menu:SetWidth(math.max(self:GetWidth() or width, self.menuWidth or 120))
         menu:Fill()
         menu:Show()
         self:SetFocusLook(true)

@@ -125,7 +125,7 @@ local function choices(c)
     local st = ns.State()
     local r = st.cfg.rolls
     local out = {}
-    local info = J.Info(st, c.sid, ns.Me(), c.item)
+    local info = J.Info(st, c.sid, ns.Me(), c.item, ns.Week())
     if info.sr > 0 then out[#out + 1] = { "sr", r.sr } end
     out[#out + 1] = { info.looted and "dl" or "ms", r.ms }
     out[#out + 1] = { "os", r.os }
@@ -146,7 +146,7 @@ function render()
     local c = cur
     win.icon:SetItem(c.item)
     win.item:SetText(ns.ItemText(c.item) .. ((c.count or 1) > 1 and ("  ×" .. c.count) or ""))
-    local info = J.Info(ns.State(), c.sid, ns.Me(), c.item)
+    local info = J.Info(ns.State(), c.sid, ns.Me(), c.item, ns.Week())
     win.info:SetText(L.RAIDER_INFO:format(info.pts, info.sr)
         .. (info.srwon and ("  " .. UI.Hex("dim") .. L.RAIDER_SRWON .. "|r") or "")
         .. (c.tieCat and ("  " .. UI.Hex("gold") .. L.RAIDER_TIE .. "|r") or ""))

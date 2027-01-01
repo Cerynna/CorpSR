@@ -5,7 +5,9 @@
     StaticPopupDialogs, une globale que Blizzard lit (taint). Notre boite
     couvre le panneau : un titre, un texte, jusqu a deux champs, OK et
     Annuler.
-    ns.Prompt{ title, text, fields = { { label, default, numeric } },
+    ns.Prompt{ title, text, fields = { { label, default, options = choix } },
+               (avec options = { { valeur, libelle }... } : une liste deroulante,
+               default = la valeur de depart)
                ok = texte du bouton, onOK = function(valeurs) -> true pour fermer
                (ou un message d erreur a afficher) }
 ----------------------------------------------------------------------------]]
@@ -56,7 +58,11 @@ local function build()
         e:SetScript("OnEditFocusGained", function(self) self:SetFocusLook(true) end)
         e:SetScript("OnEditFocusLost", function(self) self:SetFocusLook(false) end)
         e:SetScript("OnEscapePressed", function() f:Hide() end)
-        f.fields[i] = { label = label, edit = e }
+        local fl = { label = label, edit = e }
+        fl.select = UI.Select(card, 262, function() return fl.options or {} end,
+            function() return fl.value end, function(v) fl.value = v end)
+        fl.select:SetPoint("TOPLEFT", 124, -75 - (i - 1) * 28)
+        f.fields[i] = fl
     end
     f.err = UI.Text(card, "GameFontHighlightSmall")
     f.err:SetPoint("BOTTOMLEFT", 14, 40)
@@ -80,15 +86,19 @@ function ns.Prompt(o)
     for i, fl in ipairs(f.fields) do
         local spec = o.fields and o.fields[i]
         fl.label:SetShown(spec ~= nil)
-        fl.edit:SetShown(spec ~= nil)
+        fl.options = spec and spec.options
+        fl.edit:SetShown(spec ~= nil and not fl.options)
+        fl.select:SetShown(fl.options ~= nil)
         if spec then
             fl.label:SetText(spec[1])
-            fl.edit:SetText(spec[2] or "")
+            if fl.options then fl.select:Choose(spec[2]) else fl.edit:SetText(spec[2] or "") end
         end
     end
     local function submit()
         local values = {}
-        for i, fl in ipairs(f.fields) do values[i] = fl.edit:GetText() or "" end
+        for i, fl in ipairs(f.fields) do
+            if fl.options then values[i] = fl.value else values[i] = fl.edit:GetText() or "" end
+        end
         local r = o.onOK(values)
         if r == true then
             f:Hide()

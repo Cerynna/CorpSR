@@ -30,7 +30,7 @@ Pas de site, pas d'export, pas de tableur. Les données passent uniquement par l
 
 ## Ce que fait CorpSR
 
-- **SR de la semaine** : 2 par semaine (réglage du GM), sur n'importe quel objet de n'importe quel raid. Double SR permis.
+- **SR par session** : à la création d'une session, l'officier choisit combien de SR chacun y pose, ou aucun. Plusieurs sessions peuvent être ouvertes à la fois, chacune avec ses SR et son verrou. N'importe quel objet de n'importe quel raid, double SR permis.
 - **Dungeon Journal** (addon facultatif) : le butin des raids s'ajoute boss par boss dès qu'un officier qui l'a se connecte, et tout le monde le voit. **Mes SR** liste les boss sous chaque raid.
 - **Points** : tu perds un objet que tu avais réservé → +10 points dessus. Ton jet SR = jet + points.
 - **Priorité claire** : SR > +1 > +1 DL > +2 > Transmo, lue dans la fourchette du jet.
@@ -62,13 +62,13 @@ Pas de site, pas d'export, pas de tableur. Les données passent uniquement par l
 - **+1 DL** : dès ton premier gain en +1 de la semaine (ou de la session, réglage du GM). Les gains en SR, +2 ou transmo ne comptent pas.
 - **Seul ton premier jet valable compte.** S'il tombe N exemplaires, les N meilleurs gagnent.
 - **Les PU** (joueurs hors guilde) suivent exactement les mêmes règles que la guilde : SR (en chuchotant `!SR`), points, tous les types de jet.
-- Toutes les valeurs (points, nombre de SR, double SR, fourchettes) sont des réglages du GM.
+- Toutes les valeurs (points, nombre de SR par défaut, double SR, fourchettes) sont des réglages du GM.
 
 ## Une session de raid
 
 **Officiers**
 
-1. Onglet **Session** → **Nouvelle session**.
+1. Onglet **Session** → **Nouvelle session** : donne-lui un nom et choisis le nombre de SR par joueur (ou « sans SR »). Tu peux la préparer des jours à l'avance, et en préparer plusieurs.
 2. Le maître du butin ouvre le butin du boss : la **fenêtre d'attribution** s'ouvre toute seule. Tu peux aussi faire Alt + clic gauche sur un objet de tes sacs.
 3. Choisis l'objet, puis **Lancer** : ton clic annonce l'objet dans le chat de raid, avec les fourchettes et le temps.
 4. Les jets arrivent en direct. À la fin du temps, **Valider** (ou **Relancer ex æquo**) : ton clic annonce le gagnant.
@@ -79,7 +79,7 @@ Pas de site, pas d'export, pas de tableur. Les données passent uniquement par l
 
 **Raideurs**
 
-- Onglet **Mes SR** : clique sur un objet pour le réserver, reclique pour un double SR, clic droit pour en retirer un. Les SR se verrouillent au premier objet joué de la semaine (ou quand un officier les verrouille).
+- Onglet **Mes SR** : choisis la session en haut, puis clique sur un objet pour le réserver, reclique pour un double SR, clic droit pour en retirer un. Les SR d'une session se verrouillent à son premier objet joué (ou quand un officier les verrouille) ; les autres sessions restent ouvertes.
 - Quand un objet tombe, ta **fenêtre de jet** montre ce que tu peux jouer. Un clic fait le bon `/roll` pour toi.
 
 <p align="center">
@@ -87,7 +87,7 @@ Pas de site, pas d'export, pas de tableur. Les données passent uniquement par l
 </p>
 
 - Onglet **Points** : les points de tout le monde, objet par objet. Onglet **Historique** : tout ce qui s'est passé, par qui et quand.
-- PU, ou pas l'addon ? Chuchote à un officier `!SR [objet] [objet]` (liens d'objets, collés ou non, ou numéros d'objets). `!SR` seul te redonne tes SR de la semaine.
+- PU, ou pas l'addon ? Chuchote à un officier `!SR [objet] [objet]` (liens d'objets, collés ou non, ou numéros d'objets). `!SR` seul te redonne tes SR. Si plusieurs sessions sont ouvertes, ajoute le numéro : `!SR1 [objet]`, `!SR2 [objet]`.
 
 ## Droits par grade
 

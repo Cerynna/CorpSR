@@ -266,6 +266,18 @@ function ns.SessionName(s)
     return L.EVENING:format(ns.Date(s.t))
 end
 
+--- « 2 SR » ou « sans SR » : ce que chacun peut poser dans une session.
+function ns.SRText(s)
+    local n = J.MaxSR(ns.State(), s)
+    return n > 0 and L.N_SR:format(n) or L.NO_SR
+end
+
+--- Une session dans une liste de choix : nom, SR, verrouillee ou non.
+function ns.SessionChoice(s)
+    return ns.SessionName(s) .. " · " .. ns.SRText(s)
+        .. (J.Locked(ns.State(), s) and (" · " .. L.S_LOCKED) or "")
+end
+
 -- noms d objets : le client les charge a la demande
 local pending = {}
 function ns.Item(id)
@@ -325,6 +337,12 @@ function ns.Write(kind, fields)
     return e
 end
 
+--- Pose les SR d un joueur dans une session (p, pn : un autre que soi). Une
+-- session ouverte par une version d avant 0.4.37 a ceux de la semaine.
+function ns.WriteSR(s, items, p, pn)
+    return ns.Write("sr", { s = s.nsr and s.id or nil, i = items, p = p, pn = pn })
+end
+
 --- Reinitialisation complete par le GM (droit du GM seul, controle par le
 -- journal) : chez chaque membre, tout ce qui la precede est efface.
 function ns.ResetAll()
@@ -350,7 +368,7 @@ ns.On("data", function()
         ns.Distrib.leftover, ns.Distrib.last = nil, nil
     end
     if ns.Raider then ns.Raider.Hide() end
-    if ns.ui then ns.ui.session, ns.ui.editRaid = nil, nil end
+    if ns.ui then ns.ui.session, ns.ui.mine, ns.ui.editRaid = nil, nil, nil end
     say(L.RESET_DONE_BY:format(ns.ColorName(s.reset.a), ns.Date(s.reset.t)))
     ns.Fire("reset", s.reset)
 end)

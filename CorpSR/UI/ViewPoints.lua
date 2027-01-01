@@ -4,7 +4,8 @@
     Tableau joueur x objet x points de toute la guilde : filtre par raid,
     recherche (joueur ou objet), tri par colonne (clic sur l en-tete, un
     second clic inverse). Les lignes du joueur sont mises en avant.
-    « En cours » : l objet est dans ses SR de la semaine ; sinon « reserve ».
+    « En cours » : l objet est dans ses SR d une session ouverte ; sinon
+    « reserve ».
 ----------------------------------------------------------------------------]]
 
 local _, ns = ...
@@ -61,16 +62,18 @@ local function updateRow(r, d, index)
 end
 
 local function rows()
-    local st, w = ns.State(), ns.Week()
+    local st = ns.State()
     local raid = (S.raid ~= "*") and st.raids[S.raid] or nil
-    -- SR de la semaine de chacun : [joueur][itemID] = true
+    -- SR de chacun dans les sessions ouvertes : [joueur][itemID] = true
     local cur = {}
-    -- (ceux des autres seulement apres le verrouillage : avant, ils sont caches)
-    local locked = J.Locked(st, w) ~= nil
-    for p, items in pairs(st.sr[w] or {}) do
-        if locked or p == ns.Me() then
-            cur[p] = cur[p] or {}
-            for _, i in ipairs(items) do cur[p][i] = true end
+    for _, s in ipairs(ns.Distrib.OpenSessions()) do
+        -- (ceux des autres seulement apres le verrouillage : avant, ils sont caches)
+        local locked = J.Locked(st, s) ~= nil
+        for p, items in pairs(J.SRs(st, s, ns.Week())) do
+            if locked or p == ns.Me() then
+                cur[p] = cur[p] or {}
+                for _, i in ipairs(items) do cur[p][i] = true end
+            end
         end
     end
     local out = {}

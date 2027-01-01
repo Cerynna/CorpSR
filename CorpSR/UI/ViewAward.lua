@@ -44,6 +44,9 @@ end
 local function startText(item, count)
     local r = ns.State().cfg.rolls
     local secs = " (" .. ns.Auto.Delay() .. " s)"
+    local s = D.cur and ns.State().sessions[D.cur.sid] or D.LiveSession()
+    -- session sans SR : pas de jet SR a annoncer
+    if s and s.nsr == 0 then return L.ANN_START_NOSR:format(link(item), count or 1, r.ms, r.os, r.mog) .. secs end
     return L.ANN_START:format(link(item), count or 1, r.sr, r.ms, r.os, r.mog) .. secs
 end
 
@@ -322,6 +325,20 @@ local function build(parent)
     head:SetWidth(182)
     head:SetHeight(16)
     f.head = head
+    -- plusieurs sessions ouvertes : le distributeur choisit la sienne
+    local session = UI.Select(f, 182, function()
+        local out = {}
+        if not D.LiveSession() then out[1] = { false, UI.Hex("gold") .. L.AW_PICK_SESSION .. "|r" } end
+        for _, s in ipairs(D.OpenSessions()) do out[#out + 1] = { s.id, ns.SessionChoice(s) } end
+        return out
+    end, function()
+        local s = D.LiveSession()
+        return s and s.id or false
+    end, function(id) if id then D.PickSession(id) end end)
+    session:SetPoint("TOPLEFT", 0, 0)
+    session.tip = { L.TAB_SESSION, { L.AW_SESSION_TIP } }
+    session.menuWidth = 300
+    f.session = session
     -- duree des jets (chaque attribution a un minuteur)
     local autoTime = UI.Field(f, 40, {
         numeric = true, max = 3, keep = true, placeholder = tostring(ns.Auto.DEFAULT),
@@ -518,6 +535,7 @@ function layout(f, W)
     if W <= 0 or f.laidW == W then return end
     f.laidW = W
     f.head:SetWidth(math.max(100, math.min(186, W - 115 - LOOT_ICONS * 26 - 70)))
+    f.session:SetWidth(f.head:GetWidth())
     f.pick:SetWidth(math.max(100, W - (92 + 66 + 80 + 90 + 16)))
     UI.FitRow({ f.who, f.cat, f.rollBox, f.enter }, { 170, 90, 64, 80 }, W)
     UI.FitRow({ f.annAnchor, f.reroll, f.validate, f.nobody, f.cancel }, { 100, 120, 90, 100, 80 }, W)
@@ -546,6 +564,11 @@ local function refresh(f)
     local s = D.LiveSession()
     local cur = D.cur
     f.head:SetText(s and L.AW_SESSION:format(ns.SessionName(s)) or (UI.Hex("dim") .. L.AW_NO_SESSION .. "|r"))
+    local several = #D.OpenSessions() > 1
+    f.head:SetShown(not several)
+    f.session:SetShown(several)
+    f.session:SetActive(not cur and not D.leftover)
+    f.session:Update()
 
     -- butin
     local loot = ns.Raid.Loot()
@@ -634,4 +657,5 @@ function S.Pick(id)
     return true
 end
 S.build, S.refresh = build, refresh
+S.StartText = startText
 ns.AwardView = S

@@ -47,7 +47,8 @@ R.RIGHTS = { "session", "award", "fix", "undo", "raids" }
 
 R.DEFAULTS = {
     pts    = 10,      -- points par SR
-    nsr    = 2,       -- SR par semaine (au total, tous raids confondus)
+    nsr    = 2,       -- SR par joueur proposes a la creation d une session (02/01 :
+                      -- chaque session a son nombre ; avant 0.4.37 : par semaine)
     dbl    = true,    -- double SR (les deux sur le meme objet) permis
     dl     = "week",  -- portee de « deja loot » : "week" (la semaine, tous raids) ou "session"
     rolls  = { sr = 110, ms = 100, os = 50, mog = 20, free = 100 },

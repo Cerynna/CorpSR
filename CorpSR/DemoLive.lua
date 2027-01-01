@@ -71,6 +71,33 @@ function DL.Arrive()
     end
 end
 
+--- « Nouvelle session » en demo : les membres simules y posent aussitot leurs
+-- SR (ceux de leur derniere session, dans la limite de celle-ci). Ecrit une
+-- minute en arriere : le verrou, lui, vient apres les SR.
+function DL.Open(f)
+    local st, store, now = ns.State(), ns.Store(), ns.Now()
+    local function add(a, rank, t, kind, fields)
+        local e = { a = a, t = t, n = store:NextN(a, t), rk = rank, w = ns.Week(t), k = kind }
+        for k, v in pairs(fields) do e[k] = v end
+        return store:Add(e) == "new" and e or nil
+    end
+    local wish = {}
+    for x = #st.order, 1, -1 do
+        for p, items in pairs(J.SRs(st, st.sessions[st.order[x]])) do wish[p] = wish[p] or items end
+    end
+    local e = add(ns.me, ns.MyRank(), now - 60, "open", { nm = f.nm, sr = f.sr })
+    if not e then return nil end
+    for _, m in ipairs(ns.demo.roster.list) do
+        if m.key ~= ns.me and wish[m.key] and f.sr > 0 then
+            local own = {}
+            for x = 1, math.min(#wish[m.key], f.sr) do own[x] = wish[m.key][x] end
+            add(m.key, m.rank, now - 30, "sr", { s = J.Id(e), i = own })
+        end
+    end
+    ns.Fire("data")
+    return e
+end
+
 -- un boss de MC ou d Onyxia (la soiree enchaine les raids)
 local bossCount = 0
 local function raidOfTonight()
@@ -124,7 +151,7 @@ local function scheduleRolls(cur)
             -- guilde et pickups : memes regles (17/10) ; un pickup n a pas
             -- l addon, il ne « passe » pas : il ne joue pas, c est tout
             do
-                local info = J.Info(st, cur.sid, m.key, cur.item)
+                local info = J.Info(st, cur.sid, m.key, cur.item, ns.Week())
                 local x = rng(100)
                 if info.sr > 0 then
                     fakeRoll(cur, m, delay, r.sr)
@@ -195,7 +222,7 @@ local function pickItems(s)
     local st = ns.State()
     local raid = st.raids.MC
     local count = {}
-    for p, items in pairs(st.sr[s.w] or {}) do
+    for p, items in pairs(J.SRs(st, s, ns.Week())) do
         if ns.demo.group.byKey[p] then
             for _, i in ipairs(items) do count[i] = (count[i] or 0) + 1 end
         end
@@ -219,7 +246,7 @@ function DL.Auto()
 
     step(0.5, function()
         local live = D.LiveSession()
-        if live then A.Close(live) end
+        if live and live.started then A.Close(live) end
         P.Select("session")
         A.Open()
         s = D.LiveSession()

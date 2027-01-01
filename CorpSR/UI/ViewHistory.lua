@@ -33,9 +33,9 @@ end
 local function sessionRaid(st, sid)
     local s = st.sessions[sid]
     if s then return ns.SessionName(s) end
-    -- soiree supprimee : son ouverture donne encore sa date
+    -- soiree supprimee : son ouverture donne encore son nom ou sa date
     local r = st.byId[sid]
-    return r and L.EVENING:format(ns.Date(r.e.t)) or "?"
+    return r and (r.e.nm or L.EVENING:format(ns.Date(r.e.t))) or "?"
 end
 
 --- Phrase lisible d une ligne du journal.
@@ -47,15 +47,21 @@ function ns.Describe(rec, st)
         -- les SR des autres restent caches jusqu au verrouillage (ceux posés
         -- par MP pour un joueur : visibles de lui et de celui qui les a inscrits)
         local mine = e.a == ns.Me() or e.p == ns.Me()
-        if not mine and #e.i > 0 and not J.Locked(st, e.w) then
-            return L.D_SR_HIDDEN:format(ns.WeekLabel(e.w))
-        end
-        local text = L.D_SR:format(ns.WeekLabel(e.w), (#e.i > 0) and itemList(e.i) or L.D_SR_NONE)
+        local s = e.s and st.sessions[e.s]
+        local where = e.s and sessionRaid(st, e.s) or ns.WeekLabel(e.w)
+        local locked = e.s and (s and s.locked) or not e.s and st.locks[e.w]
+        if not mine and #e.i > 0 and not locked then return L.D_SR_HIDDEN:format(where) end
+        local text = L.D_SR:format(where, (#e.i > 0) and itemList(e.i) or L.D_SR_NONE)
         if e.p and e.p ~= e.a then text = L.D_SR_FOR:format(ns.ColorName(e.p)) .. " · " .. text end
         return text
     elseif k == "open" then
+        if e.sr then
+            return L.D_OPEN_S:format(sessionRaid(st, rec.id), e.sr > 0 and L.N_SR:format(e.sr) or L.NO_SR)
+        end
         return e.r and L.D_OPEN:format(ns.RaidName(e.r)) or L.D_OPEN_EVENING
     elseif k == "lock" then
+        local o = st.byId[e.s]
+        if o and o.e.sr then return L.D_LOCK_S:format(sessionRaid(st, e.s)) end
         return L.D_LOCK_WEEK:format(ns.WeekLabel(e.w))
     elseif k == "pres" then
         return (e.on and L.D_PRES_ON or L.D_PRES_OFF):format(ns.ColorName(e.p), sessionRaid(st, e.s))

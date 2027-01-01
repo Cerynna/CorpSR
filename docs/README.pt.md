@@ -30,7 +30,7 @@ Sem site, sem exportação, sem planilha. Os dados passam só pelo canal de addo
 
 ## Recursos
 
-- **SR da semana**: 2 por semana (ajuste do GM), em qualquer item de qualquer raide. SR duplo permitido.
+- **SR por sessão**: ao criar uma sessão, o oficial define quantos SR cada um tem, ou nenhum. Várias sessões podem ficar abertas ao mesmo tempo, cada uma com seus SR e sua trava. Qualquer item de qualquer raide, SR duplo permitido.
 - **Dungeon Journal** (addon opcional): o saque das raides é adicionado chefe por chefe assim que um oficial que o tem entra, e todos o veem. **Meus SR** lista os chefes sob cada raide.
 - **Pontos**: você perde um item que reservou → +10 pontos nele. Sua rolagem SR = rolagem + pontos.
 - **Prioridade clara**: SR > +1 > +1 já saqueou > +2 > Transmog, lida na faixa da rolagem.
@@ -62,13 +62,13 @@ Sem site, sem exportação, sem planilha. Os dados passam só pelo canal de addo
 - **+1 já saqueou**: a partir da sua primeira vitória em +1 da semana (ou da sessão, ajuste do GM). Vitórias em SR, +2 ou transmog não contam.
 - **Só a sua primeira rolagem válida conta.** Se caírem N cópias, os N melhores vencem.
 - **Os PUGs** (jogadores de fora da guilda) seguem exatamente as mesmas regras da guilda: SR (sussurrando `!SR`), pontos e todos os tipos de rolagem.
-- Todos os valores (pontos, número de SR, SR duplo, faixas de rolagem) são ajustes do GM.
+- Todos os valores (pontos, número padrão de SR, SR duplo, faixas de rolagem) são ajustes do GM.
 
 ## Uma sessão de raide
 
 **Oficiais**
 
-1. Aba **Sessão** → **Nova sessão**.
+1. Aba **Sessão** → **Nova sessão**: dê um nome e escolha o número de SR por jogador (ou “sem SR”). Você pode prepará-la dias antes, e preparar várias.
 2. O mestre saqueador abre o saque do chefe: a **janela de distribuição** abre sozinha. Você também pode usar Alt + clique esquerdo em um item das suas bolsas.
 3. Escolha o item e depois **Iniciar**: seu clique anuncia o item no chat da raide, com as faixas e o tempo.
 4. As rolagens chegam ao vivo. Quando o tempo acaba, **Validar** (ou **Rolar empate**): seu clique anuncia o vencedor.
@@ -79,7 +79,7 @@ Sem site, sem exportação, sem planilha. Os dados passam só pelo canal de addo
 
 **Raiders**
 
-- Aba **Meus SR**: clique em um item para reservá-lo, de novo para um SR duplo, clique direito para tirar um. Os SR travam no primeiro item rolado da semana (ou quando um oficial os trava).
+- Aba **Meus SR**: escolha a sessão no alto e clique em um item para reservá-lo, de novo para um SR duplo, clique direito para tirar um. Os SR de uma sessão travam no primeiro item rolado dela (ou quando um oficial os trava); as outras sessões continuam abertas.
 - Quando um item cai, sua **janela de rolagem** mostra o que você pode rolar. Um clique faz a `/roll` certa para você.
 
 <p align="center">
@@ -87,7 +87,7 @@ Sem site, sem exportação, sem planilha. Os dados passam só pelo canal de addo
 </p>
 
 - Aba **Pontos**: os pontos de todos, item por item. Aba **Histórico**: tudo o que aconteceu, por quem e quando.
-- PUG ou sem o addon? Sussurre a um oficial `!SR [item] [item]` (links de itens, juntos ou separados, ou números de itens). `!SR` sozinho devolve seus SR da semana.
+- PUG ou sem o addon? Sussurre a um oficial `!SR [item] [item]` (links de itens, juntos ou separados, ou números de itens). `!SR` sozinho devolve seus SR. Com várias sessões abertas, acrescente o número: `!SR1 [item]`, `!SR2 [item]`.
 
 ## Direitos por patente
 

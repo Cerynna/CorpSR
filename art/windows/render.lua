@@ -388,10 +388,11 @@ do
     add(dump(FS, "MesSR", "Mes SR", { CorpSRWindow }))
 end
 
--- Mes SR avec 6 SR par semaine (reglage du GM) : deux rangees de cases
+-- Mes SR dans une session a 6 SR : deux rangees de cases
 do
     local FS, ns, P = demo(0, "mine")
-    ns.Write("cfg", { c = { nsr = 6 } })
+    ns.SessionActions.Open({ sr = 6, nm = "Six SR" })
+    ns.ui.mine = ns.ui.session
     P.Refresh()
     FS.Layout()
     local f = P.frames.mine
@@ -399,7 +400,7 @@ do
     FS.Layout()
     f.list.rows[3]:Click("LeftButton")
     FS.Layout()
-    add(dump(FS, "MesSR6", "Mes SR (6 SR par semaine)", { CorpSRWindow }))
+    add(dump(FS, "MesSR6", "Mes SR (session à 6 SR)", { CorpSRWindow }))
 end
 
 -- les autres onglets du GM
@@ -410,6 +411,15 @@ for _, v in ipairs({
 }) do
     local FS = demo(0, v[1])
     add(dump(FS, v[2], v[3], { CorpSRWindow }))
+end
+
+-- « Nouvelle session » : son nom et le nombre de SR
+do
+    local FS, ns, P = demo(0, "session")
+    P.frames.session.open:Click()
+    ns.PromptBox().fields[1].edit:SetText("Onyxia + MC")
+    FS.Layout()
+    add(dump(FS, "NouvelleSession", "Nouvelle session", { CorpSRWindow }))
 end
 
 -- attribution en direct, et la fenetre du raideur

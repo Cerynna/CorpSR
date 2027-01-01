@@ -17,20 +17,35 @@ local function clickPromptOK(ns)
     box.ok:Click()
 end
 
+-- « Nouvelle session » : la boite demande son nom et ses SR (sr = nil : ceux
+-- proposes) ; rend la session creee
+local function newSession(ns, f, nm, sr)
+    f.open:Click()
+    local box = ns.PromptBox()
+    Ok(box and box:IsShown(), "boite de creation")
+    box.fields[1].edit:SetText(nm or "")
+    if sr then box.fields[2].select:Choose(sr) end
+    box.ok:Click()
+    return ns.State().sessions[ns.ui.session]
+end
+
 Test("demo : ouvrir la soiree, verrouiller (confirmation), fermer", function()
     local FS, ns, P, D, J = demoGame(0)
     P.tabs.session:Click()
     local f = P.frames.session
     Ok(f.open:IsShown(), "bouton ouvrir")
-    f.open:Click()
-    local s = D.LiveSession()
+    for _, x in ipairs(D.OpenSessions()) do ns.SessionActions.Close(x) end
+    local s = newSession(ns, f)
     Ok(s and s.r == nil, "soiree ouverte, sans raid")
+    Eq(s.nsr, 2, "SR proposes : 2")
+    Eq(D.LiveSession().id, s.id, "la seule ouverte : en cours")
     Ok(ns.SessionName(s):find("Session du", 1, true), "nom de la session")
     f.lock:Click()
     clickPromptOK(ns)
     s = D.LiveSession()
     Ok(s.locked, "verrouillee")
-    Ok(J.Locked(ns.State(), ns.Week()), "SR de la semaine fermes")
+    Ok(J.Locked(ns.State(), s), "ses SR fermes")
+    Ok(not J.Locked(ns.State(), Old(ns.Week())), "pas ceux de la semaine")
     f.close:Click()
     Eq(D.LiveSession(), nil, "fermee")
     Eq(#FS.errors, 0, "erreurs")
@@ -518,14 +533,15 @@ Test("vue Session : rouvrir, renommer, supprimer une soiree fermee", function()
     local FS, ns, P, D = demoGame(0)
     P.tabs.session:Click()
     local f = P.frames.session
-    f.open:Click()
-    local s = D.LiveSession()
+    local before = #D.OpenSessions()
+    local s = newSession(ns, f, "Jeudi", 3)
+    Eq(s.nsr .. " " .. ns.SessionName(s), "3 Jeudi", "nom et SR choisis")
     f.close:Click()
     FS.Layout()
     Ok(f.reopen:IsShown() and f.rename:IsShown() and f.delete:IsShown(), "boutons d une soiree fermee")
     -- la rangee tient dans la largeur
     local right = 0
-    for _, b in ipairs({ f.open, f.reopen, f.rename, f.delete }) do
+    for _, b in ipairs({ f.reopen, f.rename, f.delete }) do
         if b:IsShown() then
             local _, x = b:GetPoint(1)
             right = math.max(right, x + b:GetWidth())
@@ -534,6 +550,7 @@ Test("vue Session : rouvrir, renommer, supprimer une soiree fermee", function()
     Ok(right <= f:GetWidth() + 1, "rangee : " .. right .. " <= " .. f:GetWidth())
     f.reopen:Click()
     Eq(D.LiveSession() and D.LiveSession().id, s.id, "rouverte, en cours")
+    Eq(#D.OpenSessions(), before + 1, "les autres restent ouvertes")
     -- renommer
     f.rename:Click()
     local box = ns.PromptBox()
@@ -545,5 +562,48 @@ Test("vue Session : rouvrir, renommer, supprimer une soiree fermee", function()
     f.delete:Click()
     ns.PromptBox().ok:Click()
     Eq(ns.State().sessions[s.id], nil, "supprimee")
+    Eq(#FS.errors, 0, "erreurs")
+end)
+
+Test("plusieurs sessions ouvertes : le distributeur choisit la sienne ; session sans SR", function()
+    local FS, ns, P, D, J = demoGame(0)
+    P.tabs.session:Click()
+    local f = P.frames.session
+    Eq(#D.OpenSessions(), 2, "deux sessions prevues")
+    local live, why = D.LiveSession()
+    Ok(live == nil and why == "pick", "aucune commencee : a choisir")
+    Eq(select(2, D.Start(16800, 1)), "pick", "pas d attribution sans choix")
+    -- une troisieme, sans SR
+    local s = newSession(ns, f, "Petit raid", 0)
+    Eq(s.nsr, 0, "sans SR")
+    FS.Layout()
+    Ok(f.head:GetText():find("sans SR", 1, true), "dit en haut : " .. f.head:GetText())
+    Ok(not f.lock:IsShown() and f.close:IsShown(), "rien a verrouiller")
+    Ok(FS.Texts(f):find("Session sans SR", 1, true), "liste vide : pourquoi")
+    -- la fenetre d attribution : la liste des sessions remplace le titre
+    ns.AwardWindow.Show()
+    FS.Layout()
+    local v = ns.AwardWindow.View()
+    Ok(v.session:IsShown() and not v.head:IsShown(), "liste des sessions")
+    Ok(v.session.label:GetText():find("Choisis la session", 1, true), "a choisir")
+    Ok(not v.start:IsEnabled(), "Lancer attend le choix")
+    v.session:Choose(s.id)
+    FS.Layout()
+    Eq(D.LiveSession().id, s.id, "choisie")
+    ns.Raid.AddLoot(16800)
+    Ok(D.Start(16800, 1, false), "attribution lancee")
+    Ok(v.session.locked, "pas de changement pendant une attribution")
+    Ok(not ns.State().sessions[s.id].locked, "pas de verrou pour une session sans SR")
+    Eq(#D.cur.cr, 0, "personne a crediter")
+    local who = ns.demo.group.list[3]
+    Ok(not D.Manual(who.key, "sr", 50), "jet SR refuse")
+    D.Manual(who.key, "ms", 50)
+    D.Validate()
+    local a = ns.State().awards[#ns.State().awards]
+    Eq(a.s .. a.p, s.id .. who.key, "attribue dans cette session")
+    Ok(not ns.AwardView.StartText(16800, 1):find("SR", 1, true), "annonce sans SR")
+    -- les deux autres n ont pas bouge
+    for _, x in ipairs(D.SRSessions()) do Ok(not x.locked and not x.started, "toujours ouvertes aux SR") end
+    Eq(#D.SRSessions(), 2, "les deux")
     Eq(#FS.errors, 0, "erreurs")
 end)

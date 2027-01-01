@@ -32,13 +32,28 @@ Test("lecture : liens colles ou separes, numeros, pas une commande", function()
     Eq(#P("!SR"), 0, "seul")
     Eq(P("salut !SR " .. a), nil, "pas en tete")
     Eq(P("!SRX " .. a), nil, "autre commande")
+    -- le numero de la session, colle ou non ; un numero d objet n en est pas un
+    local function P2(t)
+        local items, nth = P(t)
+        return table.concat(items, ",") .. "/" .. tostring(nth)
+    end
+    Eq(P2("!SR2 " .. a), "16800/2", "session 2")
+    Eq(P2("!SR2" .. a .. b), "16800,16805/2", "colle au lien")
+    Eq(P2("!sr 1 16800 16805"), "16800,16805/1", "separe, numeros")
+    Eq(P2("!SR12"), "/12", "session seule")
+    Eq(P2("!SR 16800"), "16800/nil", "numero d objet")
 end)
 
 Test("un officier recoit !SR : SR inscrits pour le joueur, reponse prete", function()
     local FS, ns = officer(0)
     local J = ns.Journal
+    -- pas de session : rien a inscrire, la reponse le dit
+    whisper(FS, "!SR 16800")
+    Ok(CorpSRReplyButton:GetAttribute("macrotext"):find("aucune session ouverte", 1, true), "pas de session")
+    ns.WhisperSR.Next()
+    ns.SessionActions.Open()
     whisper(FS, "!SR " .. link(16800, "Bottes") .. link(16805, "Gants"))
-    local sr = J.SR(ns.State(), ns.Week(), SYLVA)
+    local sr = J.SR(ns.State(), ns.Distrib.LiveSession(), SYLVA)
     Ok(sr and sr[1] == 16800 and sr[2] == 16805, "SR de Sylva inscrits")
     local rec
     for _, r in ipairs(ns.State().log) do
@@ -58,7 +73,7 @@ Test("un officier recoit !SR : SR inscrits pour le joueur, reponse prete", funct
     -- trop de SR : refuse, reponse prete
     whisper(FS, "!SR 16800 16805 17076")
     Ok(CorpSRReplyButton:GetAttribute("macrotext"):find("refusés", 1, true), "trois : refuse")
-    Eq(#J.SR(ns.State(), ns.Week(), SYLVA), 2, "les deux d avant restent")
+    Eq(#J.SR(ns.State(), ns.Distrib.LiveSession(), SYLVA), 2, "les deux d avant restent")
     ns.WhisperSR.Next()
     -- « !SR » seul : ses SR de la semaine
     whisper(FS, "!SR")
@@ -68,25 +83,64 @@ Test("un officier recoit !SR : SR inscrits pour le joueur, reponse prete", funct
     whisper(FS, "!SR 16800", "Pickup-Royaume", "Player-1-ABC")
     Ok(CorpSRReplyButton:GetAttribute("macrotext"):find("SR enregistrés", 1, true), "PU : SR enregistres")
     Ok(CorpSRReplyButton:GetAttribute("macrotext"):find("^/w Pickup%-Royaume "), "reponse au PU")
-    Eq(J.SR(ns.State(), ns.Week(), "1-ABC")[1], 16800, "SR du PU")
+    Eq(J.SR(ns.State(), ns.Distrib.LiveSession(), "1-ABC")[1], 16800, "SR du PU")
     Eq(ns.Name("1-ABC"), "Pickup Royaume", "nom du PU")
     ns.WhisperSR.Next()
     whisper(FS, "!SR 16800 16805 17076", "Pickup-Royaume", "Player-1-ABC")
     Ok(CorpSRReplyButton:GetAttribute("macrotext"):find("refusés", 1, true), "PU : trois SR refuses aussi")
     ns.WhisperSR.Next()
-    -- semaine verrouillee
-    ns.SessionActions.Open()
+    -- session verrouillee
     ns.SessionActions.Lock(ns.Distrib.LiveSession(), true)
     whisper(FS, "!SR 17076")
     Ok(CorpSRReplyButton:GetAttribute("macrotext"):find("refusés", 1, true), "verrouille : refuse")
-    Eq(J.SR(ns.State(), ns.Week(), SYLVA)[1], 16800, "SR inchanges")
+    Eq(J.SR(ns.State(), ns.Distrib.LiveSession(), SYLVA)[1], 16800, "SR inchanges")
+    ns.WhisperSR.Next()
+    whisper(FS, "!SR")
+    Ok(CorpSRReplyButton:GetAttribute("macrotext"):find("SR verrouillés pour", 1, true), "verrouille : ses SR, en lecture")
+    Eq(#FS.errors, 0, "erreurs")
+end)
+
+Test("plusieurs sessions : !SR1, !SR2 ; sans numero, la reponse les liste", function()
+    local FS, ns = officer(0)
+    local J, D = ns.Journal, ns.Distrib
+    ns.SessionActions.Open({ sr = 2, nm = "Mardi" })
+    ns.SessionActions.Open({ sr = 0, nm = "Sans rien" })
+    FS.time = FS.time + 60
+    ns.SessionActions.Open({ sr = 1, nm = "Jeudi" })
+    local function reply()
+        local t = CorpSRReplyButton:GetAttribute("macrotext")
+        ns.WhisperSR.Next()
+        return t
+    end
+    local function his(x) return table.concat(J.SR(ns.State(), D.SRSessions()[x], SYLVA) or {}, ",") end
+    whisper(FS, "!SR 16800")
+    local t = reply()
+    Ok(t:find("!SR1 = Mardi (2 SR)", 1, true) and t:find("!SR2 = Jeudi (1 SR)", 1, true), "liste : " .. t)
+    Ok(#t <= 255, "tient dans un message")
+    Eq(his(1) .. "/" .. his(2), "/", "rien d inscrit")
+    whisper(FS, "!SR1 16800 16805")
+    Ok(reply():find("pour Mardi", 1, true), "enregistres pour Mardi")
+    whisper(FS, "!SR2 " .. link(17076, "Lame"))
+    Ok(reply():find("pour Jeudi", 1, true), "enregistre pour Jeudi")
+    Eq(his(1) .. "/" .. his(2), "16800,16805/17076", "chacune les siens")
+    whisper(FS, "!SR2 16800 16805")
+    Ok(reply():find("1 SR au plus", 1, true), "trop pour Jeudi")
+    whisper(FS, "!SR2")
+    Ok(reply():find("Tes SR pour Jeudi", 1, true), "ses SR de Jeudi")
+    whisper(FS, "!SR3 16800")
+    Ok(reply():find("!SR1 = Mardi", 1, true), "numero inconnu : la liste")
+    -- Mardi verrouillee : il n en reste qu une, plus besoin de numero
+    ns.SessionActions.Lock(D.SRSessions()[1], true)
+    whisper(FS, "!SR 16805")
+    Ok(reply():find("pour Jeudi", 1, true), "la seule qui reste")
+    Eq(his(1), "16805", "Jeudi change")
     Eq(#FS.errors, 0, "erreurs")
 end)
 
 Test("un membre sans le droit Session : rien ; le journal refuse un SR pour autrui sans droit", function()
     local FS, ns = officer(4)
     whisper(FS, "!SR 16800")
-    Ok(not ns.Journal.SR(ns.State(), ns.Week(), SYLVA), "rien d inscrit")
+    Ok(not ns.Journal.SR(ns.State(), Old(ns.Week()), SYLVA), "rien d inscrit")
     Eq(#ns.WhisperSR.queue, 0, "pas de reponse a faire")
     -- meme ecrit a la main, un SR pour autrui sans le droit est refuse au rejeu
     local e = ns.Write("sr", { i = { 16800 }, p = SYLVA })
@@ -101,12 +155,12 @@ Test("un PU pose son SR par MP, joue SR en raid et gagne des points comme la gui
     FS.raid = { { "Ilona Ställer", "Player-4620-00D54EFC" }, { "Sylva Brumeval", "Player-4620-000000BB" },
         { "Brann Pugvif", "Player-" .. PU } }
     ns.Write("raid", { r = "MC", nm = "MC", inst = 409, add = { 16800 } })
+    ns.SessionActions.Open()
     whisper(FS, "!SR 16800", "Brann-Pugvif", "Player-" .. PU)
-    Eq(J.SR(ns.State(), ns.Week(), PU)[1], 16800, "SR du PU inscrit")
+    Eq(J.SR(ns.State(), ns.Distrib.LiveSession(), PU)[1], 16800, "SR du PU inscrit")
     Eq(ns.Name(PU), "Brann Pugvif", "nom pris dans le groupe")
     ns.WhisperSR.Next()
-    ns.Write("sr", { i = { 16800 }, p = SYLVA })
-    ns.SessionActions.Open("MC")
+    ns.WriteSR(D.LiveSession(), { 16800 }, SYLVA)
     D.Start(16800, 1)
     Ok(table.concat(D.cur.cr, ","):find(PU, 1, true), "le PU compte pour les points du drop")
     FS.Fire("CHAT_MSG_SYSTEM", "Brann Pugvif obtient un 30 (1-110).")

@@ -343,7 +343,7 @@ Test("reinitialisation du GM : tout ce qui precede est efface, puis refuse", fun
     Eq(store:Add({ a = "A", t = reset.t - 1, n = 1, rk = 5, w = 1, k = "sr", i = { X } }), "old", "juste avant : refusee")
     -- apres : acceptee
     Eq(store:Add({ a = "A", t = reset.t + 60, n = 1, rk = 5, w = 1, k = "sr", i = { Y } }), "new", "SR apres")
-    Eq(J.SR(store:State(), 1, "A")[1], Y, "SR apres compte")
+    Eq(J.SR(store:State(), Old(1), "A")[1], Y, "SR apres compte")
     -- une reinitialisation plus ancienne : refusee ; une plus recente : efface encore
     Eq(store:Add({ a = "GM", t = reset.t - 600, n = 1, rk = 0, w = 1, k = "reset" }), "old", "reinitialisation plus ancienne")
     local again = { a = "GM", t = reset.t + 120, n = 1, rk = 0, w = 1, k = "reset" }
@@ -361,7 +361,7 @@ Test("reinitialisation : sauvegarde relue, annulation impossible", function()
     local store = J.NewStore(list)
     Eq(store:Count(), 2, "relue : l ancien SR est retire")
     Eq(store.reset, reset, "reinitialisation retrouvee")
-    Ok(J.SR(store:State(), 1, "A") == nil and J.SR(store:State(), 1, "B")[1] == Y, "seul le SR d apres")
+    Ok(J.SR(store:State(), Old(1), "A") == nil and J.SR(store:State(), Old(1), "B")[1] == Y, "seul le SR d apres")
     local u = b:E("GM", 1, "undo", { ref = J.Id(reset), y = "oups" })
     store:Add(u)
     Eq(store:State().byId[J.Id(u)].why, "target", "on n annule pas une reinitialisation")
@@ -413,7 +413,7 @@ Test("soirees : rouvrir, renommer, supprimer (attributions et points annules), r
     st = b:State()
     Eq(st.sessions[sid], nil, "plus de soiree")
     Eq(#st.awards, 0, "attribution annulee")
-    Ok(not J.Locked(st, 1), "verrou de la semaine annule")
+    Ok(not J.Locked(st, Old(1)), "verrou de la semaine annule")
     Eq(st.byId[sid].st, "undone", "ouverture annulee")
     Eq(st.byId[sid].by, d2id, "par la suppression")
     -- annuler la suppression : tout revient

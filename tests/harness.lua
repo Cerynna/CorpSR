@@ -48,6 +48,9 @@ end
 local Book = {}
 Book.__index = Book
 
+--- Une ancienne session (avant 0.4.37) : ses SR sont ceux de la semaine w.
+function Old(w) return { w = w } end
+
 --- ranks : [joueur] = grade (le GM est au grade 0)
 function NewBook(ns, ranks)
     return setmetatable({ J = ns.Journal, t = 1000000, list = {}, ranks = ranks or {} }, Book)
