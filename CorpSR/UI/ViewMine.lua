@@ -310,10 +310,10 @@ local function refresh(f)
             -- objet deja gagne cette semaine : le SR est consomme
             if J.SRWon(st, w, ns.Me(), item) then
                 b:SetLabel(UI.Hex("good") .. (ns.Item(item) or ("#" .. item)) .. "|r")
-                b.tip = { L.SLOT_FULL, { L.SLOT_WON } }
+                b.tip = { L.SLOT_FULL, { L.SLOT_WON }, item = item }
             else
                 b:SetLabel(ns.ItemText(item))
-                b.tip = { L.SLOT_FULL, { locked and L.MINE_LOCKED or L.SLOT_CLICK } }
+                b.tip = { L.SLOT_FULL, { { locked and L.MINE_LOCKED or L.SLOT_CLICK, 0.6, 0.6, 0.6 } }, item = item }
             end
         else
             b.icon:Hide()

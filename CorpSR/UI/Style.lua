@@ -97,7 +97,8 @@ function UI.HideTip()
     if GameTooltip then GameTooltip:Hide() end
 end
 
---- Bouton plat : liseré qui passe a l or au survol.
+--- Bouton plat : liseré qui passe a l or au survol. b.tip = { titre, lignes,
+-- item = id } : avec un objet, son infobulle, puis les lignes.
 function UI.Button(parent, text, width, onClick)
     local b = CreateFrame("Button", nil, parent)
     b:SetSize(width or 100, 22)
@@ -113,7 +114,7 @@ function UI.Button(parent, text, width, onClick)
     UI.Paint(hl, "accent", 0.18)
     b:SetScript("OnEnter", function(self)
         if self:IsEnabled() then UI.Paint(self.csrBorder, "gold") end
-        if self.tip then UI.Tip(self, self.tip[1], self.tip[2]) end
+        if self.tip then UI.Tip(self, self.tip[1], self.tip[2], self.tip.item) end
     end)
     b:SetScript("OnLeave", function(self)
         UI.Paint(self.csrBorder, "border")
@@ -513,7 +514,9 @@ function UI.Stepper(parent, width, onStep)
     return f
 end
 
---- Icone d objet avec liseré.
+--- Icone d objet avec liseré. Dans une ligne ou un bouton, c est eux qui
+-- montrent l infobulle de l objet (l icone laisse passer la souris) ;
+-- seule, f:EnableTip(lignes) la lui donne au survol.
 function UI.Icon(parent, size)
     local f = CreateFrame("Frame", nil, parent)
     f:SetSize(size, size)
@@ -524,8 +527,18 @@ function UI.Icon(parent, size)
     t:SetTexCoord(0.07, 0.93, 0.07, 0.93)
     f.tex = t
     function f:SetItem(id)
+        self.item = id
         local _, _, _, icon = ns.Item(id)
         self.tex:SetTexture(icon or "Interface\\Icons\\INV_Misc_QuestionMark")
+    end
+    function f:EnableTip(lines)
+        self.tipLines = lines
+        -- le survol seulement : le clic et le glisser restent au parent
+        if self.SetMouseMotionEnabled then self:SetMouseMotionEnabled(true) else self:EnableMouse(true) end
+        self:SetScript("OnEnter", function(me)
+            if me.item then UI.Tip(me, nil, me.tipLines, me.item) end
+        end)
+        self:SetScript("OnLeave", UI.HideTip)
     end
     return f
 end

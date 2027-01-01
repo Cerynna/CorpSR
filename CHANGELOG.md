@@ -4,6 +4,16 @@ Each version has its notes in English, then in French. The release action publis
 
 Chaque version a ses notes en anglais, puis en français. L'action de publication reprend la section de la version du tag sur GitHub et sur Wago.
 
+## 0.4.34
+
+**English**
+
+- Every item icon shows the item's tooltip on hover. New: the big icon of the raider window, the chosen item in the loot window, and your SR slots in My SR. Item rows and the loot icons already did.
+
+**Français**
+
+- Chaque icône d'objet montre l'infobulle de l'objet au survol. Nouveau : la grande icône de la fenêtre du raideur, l'objet choisi dans la fenêtre d'attribution et tes cases de Mes SR. Les lignes d'objets et les icônes du butin le faisaient déjà.
+
 ## 0.4.33
 
 **English**

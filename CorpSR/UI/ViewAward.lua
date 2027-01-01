@@ -542,6 +542,7 @@ local function refresh(f)
 
     -- objet choisi
     local item = cur and cur.item or S.item
+    f.pick.tip.item = item
     if item then
         f.pick.icon:SetItem(item)
         f.pick.icon:Show()
